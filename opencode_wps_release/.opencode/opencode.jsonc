@@ -1,15 +1,12 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  // Default model (provider/model_id format)
   "model": "mimo/mimo-v2-flash",
-  // Custom AI provider
   "provider": {
     "mimo": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "Xiaomi MiMo",
       "options": {
         "baseURL": "https://api.xiaomimimo.com/v1",
-        // API Key: set via env var MIMO_API_KEY, or replace the placeholder below
         "apiKey": "___MIMO_API_KEY___"
       },
       "models": {
@@ -22,6 +19,18 @@
         "mimo-v2-flash": {
           "name": "MiMo V2 Flash"
         }
+      }
+    }
+  },
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@github/github-mcp-server"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
       }
     }
   }

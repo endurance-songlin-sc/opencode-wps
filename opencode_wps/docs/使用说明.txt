@@ -1,0 +1,140 @@
+========================================
+ WPS 加载项部署包 · 使用说明
+========================================
+
+本包用于在【其他电脑】上快速部署两个 WPS 插件：
+  1. wps-ai-plugin   —— 侧边 AI 助手（开箱即用，自带 LLM 配置）
+  2. opencode-wps    —— OpenCode AI WPS 插件（需 opencode-ai + API Key）
+
+
+----------------------------------------
+ 一、前置要求（opencode-wps 必读）
+----------------------------------------
+【两个插件共同需要】
+- WPS Office（Windows 版，个人版 12.1.0+ 或企业版）
+- Windows 10/11
+
+【wps-ai-plugin 专用】
+- 无额外要求，自身内置 LLM 调用，部署后在侧边栏配置 API Key 即可
+
+【opencode-wps 专用】（缺一不可）
+- Node.js 18 以上    下载: https://nodejs.org/
+- opencode-ai（AI 大脑）  安装: npm install -g opencode-ai
+                     （deploy.bat 会自动装，也可手动装）
+- 一个大模型 API Key  （DeepSeek / OpenAI / 智谱GLM / 通义 等，75+ 提供商均可）
+- 部署时需要【联网】（下载依赖）
+
+
+----------------------------------------
+ 二、一键部署（推荐）
+----------------------------------------
+1. 把本部署包整个文件夹拷到目标电脑任意位置（如桌面）
+2. 双击【deploy.bat】
+3. 脚本会自动完成：
+     - 拷贝 wps-ai-plugin 到 jsaddons
+     - 生成正确的 jsplugins.xml / publish.xml
+     - 检测并自动安装 opencode-ai（若没装）
+     - 安装 opencode-wps（npm install + 安装脚本）
+     - 设置 launcher 开机自启
+     - 备份并恢复 Claude skills（若用 Claude Code）
+4. 看到“部署完成”后，【完全退出 WPS】（右下角托盘也退出）
+5. 重新打开 WPS → 新建文档 → 顶部出现插件选项卡
+
+
+----------------------------------------
+ 三、配置 AI 模型（opencode-wps 必做！）
+----------------------------------------
+部署完 opencode-wps 后，还必须给它配一个 AI 模型，否则能打开面板但无法对话：
+
+1. 按 Win+R → 输入 cmd → 回车
+2. 输入 opencode → 回车，进入 opencode 程序
+3. 在程序里输入 /connect → 回车
+4. 选择一个模型提供商（推荐 DeepSeek，便宜好用；或智谱GLM、通义、OpenAI 等）
+5. 按提示输入对应的 API Key（去该提供商官网申请）
+6. 选择要用的模型（如 deepseek-chat）
+7. 配好后退出（Ctrl+C 或 /quit），配置会存到
+   %USERPROFILE%\.config\opencode\opencode.json
+
+以后打开 WPS 的 opencode-wps 面板，就能用这个模型对话了。
+（API Key 只需配置一次，永久生效）
+
+> 提示：opencode-wps 的 launcher 会自动在后台运行 opencode serve
+> （监听 14096 端口），你不用手动启动 opencode。
+
+
+----------------------------------------
+ 四、如果一键脚本失败（手动部署）
+----------------------------------------
+
+【wps-ai-plugin】
+1. 把 wps-ai-plugin_1.0.0 拷到:
+   %APPDATA%\kingsoft\wps\jsaddons\
+2. 新建 jsplugins.xml:
+   <?xml version="1.0" encoding="UTF-8"?>
+   <jsplugins>
+     <jsplugin type="wps,et,wpp" enable="true" name="wps-ai-plugin" url="wps-ai-plugin_1.0.0"/>
+   </jsplugins>
+3. 新建 publish.xml:
+   <?xml version="1.0" encoding="UTF-8"?>
+   <jsplugins>
+     <jsplugin enable="enable_dev" name="wps-ai-plugin" url="wps-ai-plugin_1.0.0" type="wps,et,wpp"/>
+   </jsplugins>
+4. 重启 WPS
+
+【opencode-wps】
+1. 先装 opencode-ai:  npm install -g opencode-ai
+2. 配模型: 运行 opencode → /connect（见第三章）
+3. 把 opencode-wps_1.0.0 拷到 jsaddons 目录
+4. cmd 执行:
+   cd "%APPDATA%\kingsoft\wps\jsaddons\opencode-wps_1.0.0"
+   npm install
+   node install-addons.js
+5. Win+R 输入 shell:startup，把
+   %APPDATA%\kingsoft\wps\jsaddons\opencode-wps_\start-launcher.vbs
+   复制进去（开机自启）
+6. 重启 WPS
+
+
+----------------------------------------
+ 五、验证是否成功
+----------------------------------------
+- wps-ai-plugin: WPS 顶部出现选项卡，侧边栏能配 Key 后对话
+- opencode-wps: 顶部出现“OpenCode AI”选项卡 → 打开面板 →
+  点“连接状态”应显示已连接（launcher 14097 + opencode 14096 都在跑）
+- 浏览器访问 http://127.0.0.1:14097 有响应
+
+
+----------------------------------------
+ 六、重要原理（为什么这么设计）
+----------------------------------------
+- opencode-wps 插件只是【前端对话框】，真正的 AI 是 opencode-ai。
+  没装 opencode-ai，插件能显示但无法对话。
+- opencode-wps 安装时会注入【当前电脑的用户路径】，所以不能把
+  已装好的 opencode-wps_ 直接拷给别人。必须拷源码 opencode-wps_1.0.0，
+  在目标机跑 install-addons.js 重新注入。
+- node_modules（约 160MB）已剔除，目标机联网重装，保持包小巧。
+
+
+----------------------------------------
+ 七、常见问题
+----------------------------------------
+Q: opencode-wps 面板显示但发消息没反应？
+A: 两种可能：① 没装 opencode-ai → 运行 npm install -g opencode-ai
+   ② 没配 API Key → 运行 opencode，用 /connect 配模型（见第三章）
+
+Q: 点“连接状态”显示连接失败？
+A: launcher 或 opencode serve 没起来。双击
+   %APPDATA%\kingsoft\wps\jsaddons\opencode-wps_\start-launcher.vbs
+   手动启动一次。
+
+Q: 双击 deploy.bat 一闪而过？
+A: 在文件夹地址栏输入 cmd 回车，再输入 deploy.bat，看错误信息。
+   多半是 Node.js 没装。
+
+Q: opencode-ai 自动安装失败？
+A: 可能是网络问题。手动运行 npm install -g opencode-ai，
+   或换 npm 镜像: npm config set registry https://registry.npmmirror.com
+
+Q: 想卸载？
+A: 删 jsaddons 下对应插件文件夹，从 jsplugins.xml/publish.xml 删对应行，
+   重启 WPS。opencode-wps 还需删开机启动项里的 opencode-wps-launcher.vbs。

@@ -1,0 +1,144 @@
+graph TD
+
+%% ========================================================
+%% OpenCode-WPS 项目代码执行流程图
+%% ========================================================
+
+%% ========== 主流程节点（骨架） ==========
+Start["开始 用户获取项目源码"]
+P1["阶段一 安装部署"]
+P2["阶段二 运行时启动"]
+P3["阶段三 AI对话主循环"]
+ToolCall["AI决定调用WPS工具"]
+GovGate["执行治理检查"]
+McpCall["调用MCP服务器"]
+ToolResult["工具结果回传AI"]
+End["结束 用户退出"]
+
+Start --> P1
+P1 -.-> S1A
+S1H -.-> P2
+P2 -.-> S2A
+S2H -.-> P3
+P3 -.-> S3A
+S3F -.-> ToolCall
+ToolCall -.-> S4A
+S4H -.-> GovGate
+GovGate -.-> S5A
+S5H -.-> McpCall
+McpCall --> ToolResult
+ToolResult --> S3G
+S3H --> End
+
+%% ========== 子图1 安装流程 ==========
+subgraph S1["安装流程 install-addons.js 八步"]
+    S1A["步骤1 复制WPS插件到 jsaddons"]
+    S1B["步骤2 npm install 并 build MCP"]
+    S1C["步骤3 配置 opencode.json MCP项"]
+    S1D["步骤4 复制5个 Skills"]
+    S1E["步骤5 复制4个 Agents"]
+    S1F["步骤6 复制 governance.js 插件"]
+    S1G["步骤7 清理废弃旧目录"]
+    S1H["步骤8 注册launcher开机自启并启动"]
+    S1A --> S1B
+    S1B --> S1C
+    S1C --> S1D
+    S1D --> S1E
+    S1E --> S1F
+    S1F --> S1G
+    S1G --> S1H
+end
+
+%% ========== 子图2 运行时启动流程 ==========
+subgraph S2["运行时启动流程 launcher.js"]
+    S2A["Windows登录触发计划任务"]
+    S2B["VBS静默启动 node launcher.js"]
+    S2C["launcher监听 127.0.0.1:14097"]
+    S2D["WPS加载 ribbon 调用 main.js"]
+    S2E["用户点击启动 OpenCode 服务"]
+    S2F{"launcher收到 POST start"}
+    S2G["spawn opencode serve 端口14096"]
+    S2H["taskpane 建立 SSE 连接"]
+    S2A --> S2B
+    S2B --> S2C
+    S2C --> S2D
+    S2D --> S2E
+    S2E --> S2F
+    S2F --> S2G
+    S2G --> S2H
+end
+
+%% ========== 子图3 AI对话主循环 ==========
+subgraph S3["AI对话主循环 taskpane.html"]
+    S3A["用户输入消息"]
+    S3B["gatherWpsContext 收集文档上下文"]
+    S3C["injectContext 静默注入会话"]
+    S3D["POST /session/id/message"]
+    S3E["EventSource 接收 SSE 流"]
+    S3F{"需要调用工具"}
+    S3G["合并工具结果继续生成"]
+    S3H["渲染 Markdown 到聊天区"]
+    S3A --> S3B
+    S3B --> S3C
+    S3C --> S3D
+    S3D --> S3E
+    S3E --> S3F
+    S3G --> S3E
+end
+
+%% ========== 子图4 Governance治理流程 ==========
+subgraph S4["Governance 治理 governance.js"]
+    S4A["触发 tool.execute.before 钩子"]
+    S4B{"G1 强制走网关"}
+    S4C{"G3 写前必读"}
+    S4D{"G4 破坏性需确认"}
+    S4E{"G5 路径穿越校验"}
+    S4F{"G7 参数范围校验"}
+    S4G{"P 或 T 分批规则"}
+    S4H["全部规则通过"]
+    S4I["拦截并返回错误"]
+    S4A --> S4B
+    S4B --> S4C
+    S4C --> S4D
+    S4D --> S4E
+    S4E --> S4F
+    S4F --> S4G
+    S4G --> S4H
+    S4G --> S4I
+end
+
+%% ========== 子图5 MCP工具调用流程 ==========
+subgraph S5["MCP工具调用 wps-office-mcp"]
+    S5A["stdio 收到 tools call 请求"]
+    S5B{"工具类型判断"}
+    S5C["12个内置工具 直接处理"]
+    S5D["wps office search 搜索工具"]
+    S5E["wps office execute 执行工具"]
+    S5F["WpsClient 调用 WPS COM"]
+    S5G["操作文档 表格 演示"]
+    S5H["返回 JSON 结果"]
+    S5A --> S5B
+    S5B --> S5C
+    S5B --> S5D
+    S5D --> S5E
+    S5C --> S5F
+    S5E --> S5F
+    S5F --> S5G
+    S5G --> S5H
+end
+
+%% ========== 样式定义（统一放最后） ==========
+classDef startEnd fill:#90EE90,stroke:#333,stroke-width:2px,color:#000
+classDef decision fill:#FFD700,stroke:#333,stroke-width:2px,color:#000
+classDef mainNode fill:#87CEEB,stroke:#333,stroke-width:2px,color:#000
+classDef subNode fill:#FFE4B5,stroke:#333,color:#000
+classDef errorNode fill:#FFB6C1,stroke:#333,color:#000
+
+class Start,End startEnd
+class P1,P2,P3,ToolCall,GovGate,McpCall,ToolResult mainNode
+class S2F,S3F,S4B,S4C,S4D,S4E,S4F,S4G,S5B decision
+class S1A,S1B,S1C,S1D,S1E,S1F,S1G,S1H,S2A,S2B,S2C,S2D,S2E,S2G,S2H subNode
+class S3A,S3B,S3C,S3D,S3E,S3G,S3H subNode
+class S4A,S4H subNode
+class S5A,S5C,S5D,S5E,S5F,S5G,S5H subNode
+class S4I errorNode

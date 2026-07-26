@@ -1,0 +1,15 @@
+{
+  "name": "opencode-wps",
+  "version": "1.0.0",
+  "description": "OpenCode AI WPS Office Plugin",
+  "scripts": {
+    "build": "echo 'Build completed'",
+    "serve": "node serve.js",
+    "debug": "wpsjs debug -p 3444",
+    "debug:server": "wpsjs debug -s -p 3444"
+  },
+  "addonType": "wps",
+  "devDependencies": {
+    "wpsjs": "^2.2.3"
+  }
+}

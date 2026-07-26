@@ -1,0 +1,44 @@
+﻿========================================
+ OpenCode WPS 插件 - 安装说明
+========================================
+
+本文件夹包含 OpenCode WPS 插件的所有安装文件。
+
+【安装方法】
+  双击运行 deploy.bat，按提示操作即可一键完成安装。
+
+【前置要求】
+  - Windows 10/11
+  - WPS Office (个人版或企业版)
+  - Node.js 18+ (deploy.bat 会自动检测并安装)
+
+【安装内容】
+  1. WPS 插件 (opencode-wps) - 侧边栏 AI 对话面板
+  2. MCP 服务器 (wps-office-mcp) - AI 操作 WPS 文档的桥梁
+  3. Skills - WPS 操作技能
+  4. Agents - WPS 专用智能体
+  5. Plugins - 执行治理插件
+  6. Launcher 开机自启 - 自动管理后台服务
+
+【安装后配置 (必须!)】
+  1. 完全退出 WPS Office (包括右下角托盘图标)
+  2. 重新打开 WPS, 新建文档, 顶部出现 "OpenCode AI" 选项卡
+  3. 配置 AI 模型:
+     - 按 Win+R → 输入 cmd → 回车
+     - 输入 opencode → 回车
+     - 输入 /connect → 选择模型提供商并填写 API Key
+     - 推荐: DeepSeek (便宜好用) / 智谱GLM / 通义 / OpenAI
+
+【常见问题】
+  Q: deploy.bat 一闪而过?
+  A: 在文件夹地址栏输入 cmd 回车, 再输入 deploy.bat 查看错误信息
+
+  Q: 面板显示但发消息没反应?
+  A: 检查是否配置了 API Key, 运行 opencode → /connect
+
+  Q: 连接状态显示失败?
+  A: 双击 %APPDATA%\kingsoft\wps\jsaddons\opencode-wps_\start-launcher.vbs
+
+  Q: 如何卸载?
+  A: 删除 %APPDATA%\kingsoft\wps\jsaddons\opencode-wps_ 文件夹
+     并删除开机启动项中的 opencode-wps-launcher.vbs

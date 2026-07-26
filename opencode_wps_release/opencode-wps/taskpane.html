@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' http://127.0.0.1:*; img-src 'self' data: http: https:">
+<title>OpenCode</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;color:#1a1a1a;background:#fff}
+
+/* CSS-only icons for WPS Chromium 104 compatibility */
+.icon-play{display:inline-block;width:0;height:0;border-style:solid;border-width:7px 0 7px 12px;border-color:transparent transparent transparent #fff;margin-right:6px;vertical-align:middle}
+.icon-plus{display:inline-block;width:14px;height:14px;position:relative;vertical-align:middle;flex-shrink:0}
+.icon-plus::before{content:'';position:absolute;left:6px;top:1px;width:2px;height:12px;background:#666;border-radius:1px}
+.icon-plus::after{content:'';position:absolute;left:1px;top:6px;width:12px;height:2px;background:#666;border-radius:1px}
+.icon-stop{display:inline-block;width:10px;height:10px;background:#999;border-radius:2px;vertical-align:middle}
+.btn-stop:hover .icon-stop{background:#e53935}
+.icon-hamburger{display:inline-flex;flex-direction:column;justify-content:center;gap:3px;width:16px;height:16px}
+.icon-hamburger span{display:block;height:2px;background:#666;border-radius:1px}
+.icon-send{display:inline-block;width:0;height:0;border-style:solid;border-width:7px 0 7px 12px;border-color:transparent transparent transparent #fff;vertical-align:middle;margin-left:2px}
+.icon-model{display:inline-block;width:14px;height:14px;border:2px solid #666;border-radius:7px 7px 3px 3px;position:relative;vertical-align:middle}
+.icon-model::after{content:'';position:absolute;top:9px;left:2px;width:6px;height:2px;background:#666;border-radius:1px}
+.icon-pen{display:inline-block;width:14px;height:14px;position:relative;vertical-align:middle;flex-shrink:0}
+.icon-pen::before{content:'';position:absolute;right:1px;top:1px;width:8px;height:2px;background:#666;transform:rotate(-45deg);transform-origin:right top;border-radius:1px}
+.icon-pen::after{content:'';position:absolute;left:3px;bottom:1px;width:2px;height:4px;background:#666;transform:rotate(-45deg);transform-origin:left bottom;border-radius:1px}
+.icon-trash{display:inline-block;width:14px;height:14px;position:relative;vertical-align:middle;flex-shrink:0}
+.icon-trash::before{content:'';position:absolute;top:2px;left:3px;width:8px;height:10px;border:2px solid #666;border-top:none;border-radius:0 0 2px 2px}
+.icon-trash::after{content:'';position:absolute;top:1px;left:2px;width:10px;height:2px;background:#666;border-radius:1px}
+.icon-logo{display:inline-block;width:18px;height:18px;border:2px solid #1a1a1a;border-radius:4px;position:relative;flex-shrink:0}
+.icon-logo::before{content:'';position:absolute;top:4px;left:3px;width:8px;height:2px;background:#1a1a1a;border-radius:1px}
+.icon-logo::after{content:'';position:absolute;top:8px;left:3px;width:6px;height:2px;background:#1a1a1a;border-radius:1px}
+
+/* ===== Layout ===== */
+.app{display:flex;flex-direction:column;height:100%}
+
+/* ===== Setup View ===== */
+.view-setup{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:16px}
+.view-setup .setup-icon{width:48px;height:48px;color:#1a1a1a;margin-bottom:4px}
+.view-setup h3{font-size:17px;font-weight:600}
+.view-setup p{color:#999;font-size:13px;text-align:center;max-width:260px;line-height:1.6}
+.setup-cwd-row{width:100%;max-width:300px;display:flex;gap:6px;margin-top:4px}
+.setup-cwd-row input{flex:1;border:1px solid #e5e5e5;border-radius:8px;padding:10px 12px;font-size:13px;outline:none;font-family:Consolas,"Microsoft YaHei",monospace;color:#1a1a1a}
+.setup-cwd-row input:focus{border-color:#999}
+.setup-cwd-row input::placeholder{color:#bbb}
+.btn-primary{padding:10px 32px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;background:#1a1a1a;color:#fff;transition:background 0.15s}
+.btn-primary:hover{background:#333}
+.btn-primary:disabled{background:#e0e0e0;color:#999;cursor:default}
+.setup-status{font-size:12px;color:#999;min-height:18px;max-width:300px;text-align:center;line-height:1.5}
+.setup-status.error{color:#c62828}
+
+/* ===== Top bar ===== */
+.topbar{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid #f0f0f0;flex-shrink:0;background:#fff;gap:8px}
+.topbar-logo{display:flex;align-items:center;gap:6px}
+.topbar-logo svg{width:18px;height:18px;flex-shrink:0}
+.topbar-logo .icon-logo{width:18px;height:18px}
+.topbar-logo span{font-weight:700;font-size:14px;letter-spacing:-0.3px}
+.topbar-cwd{flex:1;font-size:11px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Consolas,monospace;background:#f3f4f6;padding:4px 10px;border-radius:6px;border:1px solid #e5e7eb;min-width:100px}
+.topbar-cwd.clickable{cursor:pointer}
+.topbar-cwd.clickable:hover{background:#e5e7eb;border-color:#d1d5db;color:#374151}
+.topbar-status{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#ccc;flex-shrink:0}
+.status-dot.running{background:#4caf50}
+.status-dot.busy{background:#f5a623;animation:pulse-dot 1.2s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.4}}
+.status-label{font-size:11px;color:#999}
+.status-label.running{color:#4caf50}
+.btn-stop{width:24px;height:24px;border:1px solid #e0e0e0;border-radius:6px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#999;flex-shrink:0;padding:0}
+.btn-stop:hover{background:#fef2f2;border-color:#e53935;color:#e53935}
+.btn-stop span{vertical-align:middle}
+
+/* ===== Sub header: hamburger ===== */
+.subheader{padding:8px 12px;border-bottom:1px solid #f0f0f0;flex-shrink:0;background:#fff}
+.hamburger-btn{width:28px;height:28px;border:none;background:none;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#666}
+.hamburger-btn:hover{background:#f5f5f5}
+.hamburger-btn .icon-hamburger{width:16px;height:16px}
+
+/* ===== Session header ===== */
+.session-header{display:flex;align-items:center;padding:12px 16px;flex-shrink:0;background:#fff;border-bottom:1px solid #f0f0f0;gap:8px}
+.session-title{flex:1;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1a1a1a}
+.session-status{width:16px;height:16px;display:flex;align-items:center;justify-content:center;margin:0 6px;flex-shrink:0}
+.session-status .dot{width:8px;height:8px;border-radius:50%;background:#9ca3af}
+.session-status .dot.busy{background:#f5a623;animation:pulse-dot 1.2s ease-in-out infinite}
+.session-status .dot.idle{background:#9ca3af}
+.session-menu{width:28px;height:28px;border:none;background:none;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:16px;letter-spacing:1px}
+.session-menu:hover{background:#f5f5f5;color:#666}
+
+/* ===== Messages ===== */
+.messages{flex:1;overflow-y:auto;padding:16px 12px 12px 12px;display:flex;flex-direction:column;gap:12px;background:#f8f9fa}
+.messages::-webkit-scrollbar{width:4px}
+.messages::-webkit-scrollbar-thumb{background:#ddd;border-radius:2px}
+
+.msg-user{align-self:flex-end;max-width:85%;background:#2563eb;color:#fff;padding:10px 16px;border-radius:20px;border-bottom-right-radius:6px;font-size:14px;line-height:1.5;word-wrap:break-word;overflow-wrap:break-word;box-shadow:0 1px 2px rgba(0,0,0,0.08)}
+.msg-user code{background:rgba(255,255,255,0.2);padding:1px 5px;border-radius:4px;font-size:13px}
+.msg-user pre{background:rgba(255,255,255,0.15);padding:10px 12px;border-radius:10px;overflow-x:auto;margin:8px 0;font-size:12.5px;line-height:1.5}
+.msg-user pre code{background:none;padding:0}
+
+.msg-assistant{align-self:flex-start;max-width:100%;color:#1a1a1a;font-size:14px;line-height:1.7;word-wrap:break-word;overflow-wrap:break-word;padding:4px 0}
+.msg-assistant .msg-bubble{background:#fff;padding:12px 16px;border-radius:16px;border-bottom-left-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04)}
+.msg-system{align-self:center;font-size:12px;color:#999;padding:4px 12px}
+
+/* Markdown in assistant */
+.msg-assistant p{margin:0 0 10px 0}
+.msg-assistant p:last-child{margin-bottom:0}
+.msg-assistant code{background:#f5f5f5;padding:2px 6px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:13px}
+.msg-assistant pre{background:#1e1e1e;color:#d4d4d4;padding:12px 14px;border-radius:8px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.55}
+.msg-assistant pre code{background:none;padding:0;color:inherit}
+.msg-assistant strong{font-weight:600}
+.msg-assistant em{font-style:italic}
+.msg-assistant ul,.msg-assistant ol{margin:6px 0;padding-left:22px}
+.msg-assistant li{margin:3px 0}
+.msg-assistant h1,.msg-assistant h2,.msg-assistant h3,.msg-assistant h4{margin:14px 0 8px 0;font-weight:600}
+.msg-assistant h1{font-size:17px}.msg-assistant h2{font-size:16px}.msg-assistant h3{font-size:15px}
+.msg-assistant blockquote{border-left:3px solid #e0e0e0;padding-left:12px;margin:8px 0;color:#666}
+.msg-assistant a{color:#2563eb;text-decoration:none}
+.msg-assistant a:hover{text-decoration:underline}
+
+/* Thinking */
+.thinking-toggle{font-size:12px;color:#aaa;cursor:pointer;padding:4px 0;display:flex;align-items:center;gap:4px;user-select:none}
+.thinking-toggle:hover{color:#666}
+.thinking-content{font-size:12px;color:#999;margin:4px 0 8px 0;padding:8px 12px;background:#fafafa;border-radius:6px;border-left:2px solid #e0e0e0;display:none;max-height:200px;overflow-y:auto;white-space:pre-wrap;word-wrap:break-word;line-height:1.5}
+.thinking-content.show{display:block}
+
+/* Streaming cursor — 用真实元素，避免 WPS Chromium 对 ::after 渲染不稳定 */
+.streaming-cursor{
+    display:inline-block;
+    width:8px;
+    height:16px;
+    margin-left:2px;
+    vertical-align:text-bottom;
+    background:#1a1a1a;
+    border-radius:1px;
+    animation:cursor-blink 0.8s step-end infinite;
+}
+.streaming-placeholder{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-height:28px;
+    padding:4px 0;
+    color:#6b7280;
+    font-size:13px;
+}
+.streaming-placeholder .streaming-cursor{flex-shrink:0}
+@keyframes cursor-blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ===== Input area ===== */
+.input-area{padding:12px 16px 10px 16px;flex-shrink:0;background:#fff;border-top:1px solid #f0f0f0}
+.input-wrapper{border:1px solid #e5e5e5;border-radius:16px;padding:0;overflow:hidden;transition:border-color 0.15s,box-shadow 0.15s;background:#fafafa}
+.input-wrapper:focus-within{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.1);background:#fff}
+.input-wrapper.drag-over{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.15);background:#eff6ff}
+.pending-attachments{display:none;flex-wrap:wrap;gap:8px;padding:10px 12px 0 12px}
+.pending-attachments.show{display:flex}
+.pending-att{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;background:#fff;flex-shrink:0}
+.pending-att img{width:100%;height:100%;object-fit:cover;display:block}
+.pending-att .att-file{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:6px;font-size:10px;color:#374151;text-align:center;word-break:break-all;line-height:1.2}
+.pending-att .att-remove{position:absolute;top:2px;right:2px;width:18px;height:18px;border:none;border-radius:50%;background:rgba(0,0,0,0.55);color:#fff;cursor:pointer;font-size:12px;line-height:18px;padding:0}
+.pending-att .att-remove:hover{background:rgba(0,0,0,0.75)}
+.msg-user .msg-atts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.msg-user .msg-atts img{max-width:180px;max-height:140px;border-radius:10px;display:block;border:1px solid rgba(255,255,255,0.35)}
+.msg-user .msg-att-file{font-size:12px;opacity:0.9}
+.input-box{width:100%;border:none;outline:none;padding:12px 16px 6px 16px;font-family:inherit;font-size:14px;line-height:1.5;resize:none;min-height:44px;max-height:200px;color:#1a1a1a;background:transparent} /* 同步 MAX_INPUT_HEIGHT */
+.input-box::placeholder{color:#bbb}
+.input-toolbar{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 6px 8px}
+.input-toolbar-left{display:flex;align-items:center;gap:4px}
+.plus-btn{width:28px;height:28px;border:none;background:none;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:18px}
+.plus-btn:hover{background:#f5f5f5;color:#666}
+#file-input{display:none}
+.send-btn{width:36px;height:36px;border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;margin-right:2px}
+.send-btn.ready{background:#2563eb;color:#fff;box-shadow:0 2px 4px rgba(37,99,235,0.3)}
+.send-btn.ready:hover{background:#1d4ed8;transform:scale(1.05)}
+.send-btn.disabled{background:#e5e7eb;color:#9ca3af;cursor:default}
+.send-btn span{vertical-align:middle;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor;margin-left:2px}
+.stop-btn{width:32px;height:32px;border:1px solid #e0e0e0;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fff;flex-shrink:0}
+.stop-btn:hover{background:#f5f5f5;border-color:#ccc}
+.stop-btn .stop-icon{width:12px;height:12px;background:#1a1a1a;border-radius:2px}
+
+/* ===== Bottom bar ===== */
+.bottombar{display:flex;align-items:center;padding:8px 16px 10px 16px;gap:6px;flex-shrink:0;border-top:1px solid #f0f0f0;position:relative;background:#fff}
+.bb-btn{display:flex;align-items:center;gap:4px;font-size:12px;color:#6b7280;cursor:pointer;padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;white-space:nowrap;position:relative;transition:all 0.15s}
+.bb-btn:hover{border-color:#d1d5db;background:#f9fafb;color:#374151}
+.bb-btn.active{background:#f3f4f6;border-color:#d1d5db}
+.bb-btn .icon-model,.bb-btn svg{width:14px;height:14px;flex-shrink:0}
+.bb-btn .chevron{font-size:9px;color:#9ca3af;margin-left:1px}
+#bb-level{min-width:80px}
+
+/* ===== Dropdown ===== */
+.dropdown-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;z-index:50}
+.dropdown{position:absolute;background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.1),0 1px 3px rgba(0,0,0,0.05);z-index:51;min-width:180px;padding:6px 0;max-height:400px;overflow-y:auto}
+.dropdown.bottom-up{bottom:100%;margin-bottom:8px}
+.dropdown.top-down{top:100%;margin-top:8px}
+.dd-header{padding:10px 16px 6px 16px;font-size:13px;font-weight:600;color:#1a1a1a}
+.dd-divider{height:1px;background:#f0f0f0;margin:6px 0}
+.dd-item{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;font-size:13px;color:#374151;cursor:pointer;gap:8px;transition:background 0.1s}
+.dd-item:hover{background:#f3f4f6}
+.dd-item.selected{font-weight:500;color:#1a1a1a}
+.dd-item .dd-check{color:#2563eb;font-size:14px;flex-shrink:0}
+.dd-item .dd-desc{display:block;font-size:11px;color:#9ca3af;font-weight:normal;margin-top:2px}
+.dd-item .dd-badge{font-size:10px;padding:2px 8px;border-radius:12px;background:#f3f4f6;color:#6b7280;flex-shrink:0}
+.dd-item .dd-badge.free{background:#dcfce7;color:#16a34a}
+.dd-item-danger{color:#dc2626}
+.dd-item-danger:hover{background:#fef2f2}
+
+/* Sidebar */
+.sidebar-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.3);z-index:60}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:260px;background:#fff;z-index:61;box-shadow:2px 0 16px rgba(0,0,0,0.1);display:flex;flex-direction:column}
+.sidebar-header{padding:16px;font-weight:700;font-size:15px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between}
+.sidebar-close{background:none;border:none;font-size:18px;cursor:pointer;color:#999;padding:4px}
+.sidebar-close:hover{color:#333}
+.sidebar-list{flex:1;overflow-y:auto;padding:8px 0}
+.sidebar-item{padding:10px 16px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;color:#333}
+.sidebar-item:hover{background:#f5f5f5}
+.sidebar-item.active{background:#f0f0f0;font-weight:500}
+.sidebar-item .sl-slug{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-item .sl-time{font-size:11px;color:#bbb;flex-shrink:0}
+
+.hidden{display:none!important}
+.run-status{flex-shrink:0;padding:6px 12px;font-size:12px;color:#374151;background:#fff8e1;border-bottom:1px solid #fde68a;line-height:1.4}
+.run-status.hidden{display:none!important}
+.ui-debug-log{flex-shrink:0;max-height:100px;overflow:auto;padding:6px 10px;font-size:11px;font-family:Consolas,monospace;color:#374151;background:#f3f4f6;border-bottom:1px solid #e5e7eb;white-space:pre-wrap;line-height:1.35}
+.ui-debug-log.hidden{display:none!important}
+.spinner{width:20px;height:20px;border:2.5px solid #e8e8e8;border-top-color:#1a1a1a;border-radius:50%;animation:spin 0.6s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== Setup View ===== -->
+  <div id="view-setup" class="view-setup">
+    <div class="icon-logo"></div>
+    <h3>OpenCode</h3>
+    <p>设置工作目录并启动服务</p>
+    <div class="setup-cwd-row">
+      <input id="setup-cwd" type="text" placeholder="点击选择工作目录" spellcheck="false" onclick="selectFolderViaFile()">
+    </div>
+    <button class="btn-primary" id="btn-start" type="button"><span class="icon-play"></span>启动服务</button>
+    <div class="setup-status" id="setup-status"></div>
+  </div>
+
+  <!-- ===== Chat View ===== -->
+  <div id="view-chat" class="hidden" style="display:flex;flex-direction:column;height:100%">
+    <div class="topbar">
+      <button class="hamburger-btn" title="菜单" onclick="openSidebar()">
+        <div class="icon-hamburger"><span></span><span></span><span></span></div>
+      </button>
+      <div class="topbar-logo">
+        <span>OpenCode</span>
+      </div>
+      <div class="topbar-cwd clickable" id="topbar-cwd" title="点击切换工作目录" onclick="openCwdModal()"></div>
+      <div class="topbar-actions" style="display:flex;gap:4px;align-items:center">
+        <button class="topbar-btn" title="新会话" onclick="newSession()" style="width:24px;height:24px;border:1px solid #e0e0e0;border-radius:6px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0"><span class="icon-plus"></span></button>
+        <div class="topbar-status">
+          <div class="status-dot running" id="server-dot"></div>
+          <span class="status-label running" id="server-label">运行中</span>
+          <button class="btn-stop" title="停止服务" onclick="stopOpenCode()"><span class="icon-stop"></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="session-header" id="session-header-area">
+      <span class="session-title" id="session-title">WPS Office</span>
+      <div class="session-status"><div class="dot idle" id="status-dot"></div></div>
+      <button class="session-menu" title="更多" onclick="toggleSessionMenu(event)">...</button>
+    </div>
+    <div id="run-status" class="run-status hidden"></div>
+    <div id="ui-debug-log" class="ui-debug-log hidden"></div>
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+      <div class="input-wrapper" id="input-wrapper"
+           ondragenter="onInputDragEnter(event)" ondragover="onInputDragOver(event)"
+           ondragleave="onInputDragLeave(event)" ondrop="onInputDrop(event)">
+        <div class="pending-attachments" id="pending-attachments"></div>
+        <textarea class="input-box" id="input-box" placeholder="请输入问题，可 Ctrl+V 粘贴图片（需视觉模型）..." rows="1" onkeydown="onInputKey(event)" oninput="autoGrow(this)" onpaste="onInputPaste(event)"></textarea>
+        <div class="input-toolbar">
+          <div class="input-toolbar-left">
+            <button class="plus-btn" title="添加图片/文件（视觉模型可直接看图）" onclick="document.getElementById('file-input').click()">+</button>
+            <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.xls,.xlsx,.vtt,.text,.xlt,.htm,.html,.ics,.tpl,.xql,.css,.csv,.asp,.py,.jhtml,.java,.js,.json,.jsx,.log,.md,.mdx,.mts,.rb,.rs,.sass,.scss,.sql,.toml,.ts,.tsx,.xml,.yaml,.yml,.zsh,image/*" onchange="handleFileUpload(event)" />
+          </div>
+          <div id="send-area">
+<button class="send-btn disabled" id="send-btn" onclick="sendMessage()" title="发送">
+              <span class="icon-send"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar" id="bottombar">
+      <button class="bb-btn" id="bb-agent" onclick="toggleAgentDropdown(event)">
+        <span id="agent-name">智能体</span><span class="chevron">&#9662;</span>
+      </button>
+      <button class="bb-btn" id="bb-mode" onclick="toggleModeDropdown(event)">
+        <span id="mode-label">构建</span><span class="chevron">&#9662;</span>
+      </button>
+      <button class="bb-btn" id="bb-provider" onclick="toggleProviderDropdown(event)">
+        <span id="provider-name">OpenCode</span><span class="chevron">&#9662;</span>
+      </button>
+      <button class="bb-btn" id="bb-model" onclick="toggleModelDropdown(event)">
+        <span class="icon-model"></span>
+        <span id="model-name">AI 模型</span><span class="chevron">&#9662;</span>
+      </button>
+      <button class="bb-btn" id="bb-level" onclick="toggleLevelDropdown(event)">
+        <span id="level-label"> 中</span><span class="chevron">&#9662;</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CWD Modal ===== -->
+<div id="cwd-modal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <span>切换工作目录</span>
+      <button class="modal-close" onclick="closeCwdModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="cwd-tip">当前目录: <span id="modal-cwd-current"></span></p>
+      <input type="text" id="cwd-input" class="cwd-input" placeholder="点击选择工作目录" spellcheck="false" onclick="selectFolderViaFile()">
+      <div id="cwd-history" style="margin-top:8px;max-height:120px;overflow-y:auto"></div>
+      <p class="cwd-hint">提示: 切换目录将重启服务</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeCwdModal()">取消</button>
+      <button class="btn-primary" onclick="confirmCwdChange()">确定</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:1000}
+.modal-content{background:#fff;border-radius:12px;width:90%;max-width:400px;box-shadow:0 4px 20px rgba(0,0,0,0.15)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #eee;font-weight:600}
+.modal-close{background:none;border:none;font-size:24px;cursor:pointer;color:#999;padding:0;line-height:1}
+.modal-close:hover{color:#333}
+.modal-body{padding:20px}
+.cwd-tip{font-size:13px;color:#666;margin-bottom:12px}
+.cwd-input{width:100%;border:1px solid #ddd;border-radius:8px;padding:10px 12px;font-size:13px;font-family:Consolas,monospace;box-sizing:border-box}
+.cwd-input:focus{border-color:#999;outline:none}
+.cwd-hint{font-size:11px;color:#999;margin-top:8px}
+.cwd-history-item{padding:8px 12px;border-radius:6px;font-size:12px;font-family:Consolas,monospace;cursor:pointer;margin-bottom:4px;background:#f5f5f5}
+.cwd-history-item:hover{background:#e8e8e8}
+.cwd-history-item.active{background:#e3f2fd;border:1px solid #2196f3}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;padding:16px 20px;border-top:1px solid #eee}
+.btn-cancel{padding:8px 16px;border:1px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;font-size:13px}
+.btn-cancel:hover{background:#f5f5f5}
+</style>
+
+<script src="config.js"></script>
+<script>
+// ============================================================
+// OpenCode Chat - Custom UI for WPS sidebar (Chrome 104 compatible)
+// Flow: Setup (choose CWD + start) → Chat (with status bar)
+// ============================================================
+
+var API_BASE = CONFIG.opencode.apiBase
+var NETWORK_TIMEOUT = CONFIG.network.timeout
+var UPLOAD_TIMEOUT = CONFIG.network.uploadTimeout
+var SESSION_ID = ''
+var PROJECT_DIR = ''
+var IS_BUSY = false
+var SSE = null
+var PART_TYPES = {}
+var STREAMING_MSG_ID = ''
+var STREAMING_TEXT = ''
+var STREAMING_REASONING = ''
+var STREAMING_TEXT_PART_ID = ''
+var STREAMING_REASONING_PART_ID = ''
+/** 用户已发送、整轮回复尚未真正结束（含 injectContext / 工具间隙的短暂 idle） */
+var AWAITING_REPLY = false
+/** 用户本条消息已 POST 到 OpenCode（injectContext 完成之前为 false） */
+var USER_MESSAGE_DISPATCHED = false
+/** 已收到可见正文（text），仅有 reasoning 不算完成 */
+var RECEIVED_VISIBLE_TEXT = false
+var lastBusyAt = 0
+var lastContentAt = 0
+var awaitingSince = 0
+var idleFinalizeTimer = null
+var IDLE_FINALIZE_DELAY = 1200
+var MAX_AWAIT_MS = 120000
+var assistantPollInFlight = false
+var replyPollTimers = []
+/** messageId -> 'user' | 'assistant'（SSE 事件登记，避免把用户正文当回复） */
+var MESSAGE_ROLES = {}
+/** 当前轮用户消息 id（用于轮询/匹配 assistant.parentID） */
+var LAST_USER_MSG_ID = ''
+/** 本轮已渲染过的 assistant id，避免 SSE+轮询各画一遍 */
+var RENDERED_ASSISTANT_IDS = {}
+var LAST_RENDERED_ASSISTANT_ID = ''
+var CONNECTED = false
+var LAST_INJECTED_CONTEXT = ''
+var CURRENT_MODEL = ''
+var CURRENT_MODE = 'build'
+var CURRENT_LEVEL = 'balanced'
+var AVAILABLE_MODELS = []
+var AVAILABLE_AGENTS = []
+var AVAILABLE_PROVIDERS = []
+var CURRENT_AGENT = 'wps-expert'
+var DEFAULT_AGENT = 'wps-expert'
+var SERVER_RUNNING = false
+var HEALTH_CHECK_TIMER = null
+var INPUT_HISTORY = []
+var INPUT_HISTORY_INDEX = -1
+/** 待发送附件（OpenCode FilePart）：{ id, name, mime, dataUrl, isImage } */
+var PENDING_ATTACHMENTS = []
+var MAX_IMAGE_BYTES = 20 * 1024 * 1024
+var MAX_FILE_BYTES = 100 * 1024 * 1024
+var MAX_PENDING_ATTACHMENTS = 5
+
+var $messages = document.getElementById('messages')
+var $input = document.getElementById('input-box')
+var $sendBtn = document.getElementById('send-btn')
+var $sendArea = document.getElementById('send-area')
+var $pendingAtts = document.getElementById('pending-attachments')
+var $sessionTitle = document.getElementById('session-title')
+var $statusDot = document.getElementById('status-dot')
+var $modelName = document.getElementById('model-name')
+var $viewSetup = document.getElementById('view-setup')
+var $viewChat = document.getElementById('view-chat')
+var $setupCwd = document.getElementById('setup-cwd')
+var $btnStart = document.getElementById('btn-start')
+var $setupStatus = document.getElementById('setup-status')
+if ($btnStart) {
+    $btnStart.onclick = function() { startOpenCode() }
+}
+var $topbarCwd = document.getElementById('topbar-cwd')
+var $serverDot = document.getElementById('server-dot')
+var $serverLabel = document.getElementById('server-label')
+var $providerName = document.getElementById('provider-name')
+var $agentName = document.getElementById('agent-name')
+var CURRENT_PROVIDER = 'opencode'
+
+// --- Storage ---
+function getPS(key) { try { return window.Application.PluginStorage.getItem(key) || '' } catch(e) { return '' } }
+function setPS(key, val) { try { window.Application.PluginStorage.setItem(key, val) } catch(e) {} }
+
+var UI_DEBUG = false
+var UI_LOG_LINES = []
+var UI_LOG_MAX = 40
+function refreshUiDebugFlag() {
+    UI_DEBUG = getPS('opencode_ui_debug') === '1'
+    var el = document.getElementById('ui-debug-log')
+    if (el) el.className = UI_DEBUG ? 'ui-debug-log show' : 'ui-debug-log hidden'
+}
+function updateRunStatus(text) {
+    var el = document.getElementById('run-status')
+    if (!el) return
+    if (AWAITING_REPLY || UI_DEBUG) {
+        el.className = 'run-status show'
+        el.textContent = text
+    } else {
+        el.className = 'run-status hidden'
+        el.textContent = ''
+    }
+}
+function uiLog(msg) {
+    var line = String(msg || '')
+    try {
+        var d = new Date()
+        line = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2) + ' ' + line
+    } catch (e) {}
+    updateRunStatus(msg)
+    if (UI_DEBUG) {
+        UI_LOG_LINES.push(line)
+        if (UI_LOG_LINES.length > UI_LOG_MAX) UI_LOG_LINES.shift()
+        var el = document.getElementById('ui-debug-log')
+        if (el) el.textContent = UI_LOG_LINES.join('\n')
+    }
+    if (AWAITING_REPLY || UI_DEBUG) postClientLogLine(line)
+}
+function postClientLogLine(line) {
+    try {
+        var launcher = (CONFIG.launcher && CONFIG.launcher.apiBase) || 'http://127.0.0.1:14097'
+        var xhr = new XMLHttpRequest()
+        xhr.open('POST', launcher + '/client-log', true)
+        xhr.setRequestHeader('Content-Type', 'application/json')
+        xhr.send(JSON.stringify({ line: line }))
+    } catch (e) {}
+}
+// localStorage 备用（某些 WPS 版本 PluginStorage 跨重启不持久）
+function getLS(key) { try { return localStorage.getItem(key) || '' } catch(e) { return '' } }
+function setLS(key, val) { try { localStorage.setItem(key, val) } catch(e) {} }
+// cookie 备用（WPS 内嵌浏览器普遍支持）
+function getCK(key) { try { var m = document.cookie.match(new RegExp('(^| )' + key + '=([^;]+)')); return m ? decodeURIComponent(m[2]) : '' } catch(e) { return '' } }
+function setCK(key, val) { try { document.cookie = key + '=' + encodeURIComponent(val) + ';path=/;max-age=31536000' } catch(e) {} }
+function clearCK(key) { try { document.cookie = key + '=;path=/;max-age=0' } catch(e) {} }
+
+// --- 安全函数 ---
+function safeInput(str) {
+    if (!str || typeof str !== 'string') return '';
+    return str.replace(/[<>&"']/g, function(c) {
+        var map = { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' };
+        return map[c];
+    });
+}
+
+// --- 配置持久化 ---
+var PERSIST = {
+    get apiUrl() { return getPS('opencode_api_url') || 'http://127.0.0.1:14096'; },
+    set apiUrl(val) { setPS('opencode_api_url', val); },
+    get cwd() { return getPS('opencode_cwd') || ''; },
+    set cwd(val) { setPS('opencode_cwd', val); },
+    get agent() { return getPS('opencode_agent') || 'wps-expert'; },
+    set agent(val) { setPS('opencode_agent', val); },
+    get model() { return getCK('opencode_model') || getLS('opencode_model') || getPS('opencode_model') || ''; },
+    set model(val) { setCK('opencode_model', val); setLS('opencode_model', val); setPS('opencode_model', val); }
+};
+
+// --- 常量定义 ---
+var CONSTANTS = {
+    API_DEFAULT_URL: 'http://127.0.0.1:14096',
+    API_TIMEOUT: 30000,
+    MAX_RETRIES: 3,
+    SSE_RECONNECT_DELAY: 3000,
+    MAX_MESSAGE_LENGTH: 10000,
+    MAX_HISTORY: 100,
+    TOAST_DURATION: 3000,
+    DEFAULT_SESSION_NAME: '新对话'
+};
+
+// --- 初始化配置 ---
+(function() {
+    API_BASE = PERSIST.apiUrl;
+    PROJECT_DIR = PERSIST.cwd;
+    CURRENT_AGENT = PERSIST.agent;
+    CURRENT_MODEL = PERSIST.model;
+
+    // 开发者模式：直接从源目录读取 Skills/Agents
+    var devMode = getPS('opencode_dev_mode') === 'true';
+    if (devMode) {
+        console.log('[DevMode] 开发者模式已启用，将从源目录读取 Skills/Agents');
+    }
+})();
+
+// --- 全局异常捕获 ---
+var ERROR_LOGS = [];
+function logError(context, data) {
+    var log = { time: new Date().toISOString(), context: context, data: data };
+    console.error('[ERROR]', log);
+    ERROR_LOGS.unshift(log);
+    if (ERROR_LOGS.length > 50) ERROR_LOGS.pop();
+}
+window.onerror = function(msg, url, line, col, error) {
+    logError('Global', { msg: msg, url: url, line: line, col: col, error: error ? error.message : '' });
+    return true;
+};
+window.onunhandledrejection = function(event) {
+    logError('UnhandledPromise', { reason: event.reason ? event.reason.message : String(event.reason) });
+};
+
+// --- View switching ---
+function showSetup() {
+    $viewSetup.classList.remove('hidden')
+    $viewChat.classList.add('hidden')
+    stopHealthCheck()
+    var cwd = resolveStartupCwd()
+    if (cwd) $setupCwd.value = cwd
+    if (!$setupStatus.textContent) $setupStatus.textContent = ''
+    $btnStart.disabled = false
+    $btnStart.innerHTML = '<span class="icon-play"></span>启动服务'
+}
+
+function getOpenCodeDirectory() {
+    var dir = PROJECT_DIR || getPS('opencode_cwd') || getEffectiveUserHome()
+    if (!dir) return ''
+    return String(dir).replace(/\\\\/g, '\\')
+}
+
+/** HTTP 头不能可靠传中文路径；非 ASCII 时跳过（按 session id 仍可读写消息） */
+function setOpenCodeDirectoryHeader(xhr) {
+    var dir = getOpenCodeDirectory()
+    if (!dir) return
+    if (/[^\x00-\x7F]/.test(dir)) return
+    try {
+        xhr.setRequestHeader('x-opencode-directory', dir)
+    } catch (e) {}
+}
+
+/** 运行时解析用户主目录（config.js 加载时 Application 可能尚未就绪） */
+function getEffectiveUserHome() {
+    if (CONFIG.plugin.userHome) return CONFIG.plugin.userHome
+    try {
+        var saved = getPS('opencode_cwd')
+        if (saved) return saved.replace(/\\\\/g, '\\')
+    } catch (e) {}
+    try {
+        var href = window.location && window.location.href
+        if (href && href.indexOf('file:///') === 0) {
+            var p = decodeURIComponent(href.replace(/^file:\/\/\//, '').split('?')[0].split('#')[0])
+            var parts = p.split('/')
+            if (parts.length >= 3 && parts[0] && parts[1].toLowerCase() === 'users') {
+                return parts[0] + '\\Users\\' + parts[2]
+            }
+        }
+    } catch (e2) {}
+    return ''
+}
+
+/** 启动 OpenCode 时使用的工作目录 */
+function resolveStartupCwd() {
+    var userInput = $setupCwd && $setupCwd.value ? $setupCwd.value.trim() : ''
+    if (userInput) return userInput
+    var saved = getPS('opencode_cwd')
+    if (saved) return saved.replace(/\\\\/g, '\\')
+    try {
+        var doc = window.Application.ActiveDocument || window.Application.ActiveWorkbook || window.Application.ActivePresentation
+        if (doc && doc.Path) return String(doc.Path)
+    } catch (e) {}
+    return getEffectiveUserHome()
+}
+
+function pollUntilOpenCodeHealthy(onReady, onFail, options) {
+    var maxRetries = (options && options.maxRetries) || 45
+    var intervalMs = (options && options.intervalMs) || 1000
+    var retries = 0
+    var timer = setInterval(function() {
+        var xhr = new XMLHttpRequest()
+        xhr.timeout = 8000
+        xhr.open('GET', API_BASE + '/global/health', true)
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== 4) return
+            var healthy = false
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    var data = JSON.parse(xhr.responseText || '{}')
+                    healthy = !!(data && data.healthy)
+                } catch (e) {}
+            }
+            if (healthy) {
+                clearInterval(timer)
+                if (onReady) onReady()
+                return
+            }
+            retries++
+            if (retries >= maxRetries) {
+                clearInterval(timer)
+                if (onFail) onFail(retries)
+            }
+        }
+        xhr.onerror = function() {
+            retries++
+            if (retries >= maxRetries) {
+                clearInterval(timer)
+                if (onFail) onFail(retries)
+            }
+        }
+        xhr.ontimeout = function() {
+            retries++
+            if (retries >= maxRetries) {
+                clearInterval(timer)
+                if (onFail) onFail(retries)
+            }
+        }
+        try { xhr.send() } catch (e) {
+            retries++
+            if (retries >= maxRetries) {
+                clearInterval(timer)
+                if (onFail) onFail(retries)
+            }
+        }
+    }, intervalMs)
+}
+
+function openCwdModalFromSetup() {
+    var currentCwd = $setupCwd.value || getPS('opencode_cwd') || ''
+    var cwdInput = document.getElementById('cwd-input')
+    var modal = document.getElementById('cwd-modal')
+    document.getElementById('modal-cwd-current').textContent = currentCwd || '未设置'
+    cwdInput.value = currentCwd
+    renderCwdHistory()
+    modal.classList.remove('hidden')
+    setTimeout(function() { cwdInput.focus(); cwdInput.select() }, 100)
+}
+
+// 通过选择文件夹
+function selectFolderViaFile() {
+    try {
+        // 优先用当前打开的文档所在目录
+        var doc = window.Application.ActiveDocument || window.Application.ActiveWorkbook || window.Application.ActivePresentation
+        var defaultPath = ''
+        if (doc) {
+            try { defaultPath = doc.Path || doc.FullName } catch(e) {}
+        }
+        if (!defaultPath) {
+            defaultPath = getPS('opencode_cwd') || ''
+        }
+        
+        // 用文件夹选择对话框
+        var fd = window.Application.FileDialog(window.Application.Enum.msoFileDialogFolderPicker)
+        fd.Title = '选择工作目录'
+        fd.InitialFileName = defaultPath || 'C:\\'
+        var result = fd.Show()
+        var setupCwd = document.getElementById('setup-cwd')
+        var cwdInput = document.getElementById('cwd-input')
+        if (result === -1) {
+            var folderPath = ''
+            try { folderPath = fd.SelectedItems.Item(1) } catch(e) {}
+            if (folderPath) {
+                if (setupCwd) setupCwd.value = folderPath
+                if (cwdInput) cwdInput.value = folderPath
+            }
+        } else if (result === 0) {
+            // 用户取消，不修改已有输入
+        }
+    } catch(e) {
+        alert('选择失败: ' + e.message + '\n请手动输入工作目录')
+    }
+}
+
+function showChat() {
+    $viewSetup.classList.add('hidden')
+    $viewChat.classList.remove('hidden')
+    // 更新 topbar cwd 显示
+    var cwd = PROJECT_DIR || getPS('opencode_cwd') || ''
+    $topbarCwd.textContent = cwd || '点击选择工作目录'
+}
+
+// --- CWD Modal ---
+function openCwdModal() {
+    if (SERVER_RUNNING) {
+        stopOpenCode()
+    }
+    var modal = document.getElementById('cwd-modal')
+    var currentCwd = document.getElementById('modal-cwd-current')
+    var cwdInput = document.getElementById('cwd-input')
+    currentCwd.textContent = PROJECT_DIR || '未设置'
+    cwdInput.value = PROJECT_DIR || ''
+    renderCwdHistory()
+    modal.classList.remove('hidden')
+    setTimeout(function() { cwdInput.focus(); cwdInput.select() }, 100)
+}
+
+var CWD_HISTORY = []
+function getCwdHistory() {
+    try {
+        var s = getPS('opencode_cwd_history')
+        if (s) CWD_HISTORY = JSON.parse(s)
+    } catch(e) {}
+    return CWD_HISTORY
+}
+function addCwdHistory(cwd) {
+    if (!cwd) return
+    getCwdHistory()
+    var arr = CWD_HISTORY.filter(function(x) { return x !== cwd })
+    arr.unshift(cwd)
+    if (arr.length > 10) arr = arr.slice(0, 10)
+    CWD_HISTORY = arr
+    try { setPS('opencode_cwd_history', JSON.stringify(arr)) } catch(e) {}
+}
+function renderCwdHistory() {
+    var container = document.getElementById('cwd-history')
+    if (!container) return
+    getCwdHistory()
+    if (CWD_HISTORY.length === 0) {
+        container.innerHTML = '<div style="color:#999;font-size:12px">暂无历史记录</div>'
+        return
+    }
+    var html = ''
+    for (var i = 0; i < CWD_HISTORY.length; i++) {
+        var c = CWD_HISTORY[i]
+        var sel = (c === PROJECT_DIR)
+        html += '<div class="cwd-history-item' + (sel ? ' active' : '') + '" onclick="selectCwdHistory(\'' + c.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/&/g, '&amp;') + '\')">' + escapeHtml(c) + '</div>'
+    }
+    container.innerHTML = html
+}
+function selectCwdHistory(cwd) {
+    document.getElementById('cwd-input').value = cwd
+}
+
+function closeCwdModal() {
+    document.getElementById('cwd-modal').classList.add('hidden')
+}
+
+function confirmCwdChange() {
+    var newCwd = document.getElementById('cwd-input').value.trim()
+    if (!newCwd) { alert('请输入工作目录'); return }
+    
+    // 保存到历史
+    addCwdHistory(newCwd)
+    
+    closeCwdModal()
+
+    // 如果当前有运行的服务器，先停止
+    if (SERVER_RUNNING) {
+        stopOpenCode()
+    }
+
+    // 设置新的 CWD 并启动（PERSIST.cwd setter 自动调用 setPS）
+    PROJECT_DIR = newCwd
+    PERSIST.cwd = newCwd
+    $topbarCwd.textContent = newCwd
+    $topbarCwd.title = newCwd
+    $setupCwd.value = newCwd
+
+    // 直接启动服务
+    $btnStart.disabled = true
+    $btnStart.innerHTML = '<span class="spinner"></span> 正在启动...'
+    $setupStatus.textContent = '正在启动 OpenCode 服务...'
+    setPS('opencode_command', JSON.stringify({cmd: 'start:' + newCwd, ts: Date.now()}))
+
+    pollUntilOpenCodeHealthy(function() {
+        onServerConnected()
+    }, function() {
+        $btnStart.disabled = false
+        $btnStart.innerHTML = '<span class="icon-play"></span>启动服务'
+        $setupStatus.textContent = '启动失败，请检查 OpenCode 是否已安装。'
+    }, { maxRetries: 45 })
+}
+
+// --- Server start / stop ---
+function startOpenCode() {
+    var cwd = resolveStartupCwd()
+    if (!cwd) {
+        $setupStatus.textContent = '请先点击上方输入框选择工作目录'
+        try { alert('请先选择 OpenCode 工作目录\n\n点击「点击选择工作目录」从文件夹选择，或在输入框中粘贴路径。') } catch (e) {}
+        return
+    }
+    $setupCwd.value = cwd
+
+    // 保存 CWD 到历史
+    addCwdHistory(cwd)
+
+    // 保存 CWD 到 PluginStorage
+    PERSIST.cwd = cwd
+    PROJECT_DIR = cwd
+    $topbarCwd.textContent = cwd
+    $topbarCwd.title = cwd
+
+    $btnStart.disabled = true
+    $btnStart.innerHTML = '<span class="spinner"></span> 正在启动...'
+    $setupStatus.textContent = '正在启动 OpenCode 服务...'
+
+    // 兼容旧通道：main.js 轮询 PluginStorage
+    setPS('opencode_command', JSON.stringify({cmd: 'start:' + cwd, ts: Date.now()}))
+
+    var launcherUrl = (CONFIG.launcher && CONFIG.launcher.apiBase) || 'http://127.0.0.1:14097'
+    var launcherOk = false
+    var startPosted = false
+    var startError = ''
+
+    // 直接请求 launcher /start（不依赖 main.js 轮询，更可靠）
+    try {
+        var xhrStart = new XMLHttpRequest()
+        xhrStart.timeout = 10000
+        xhrStart.open('POST', launcherUrl + '/start', true)
+        xhrStart.setRequestHeader('Content-Type', 'application/json')
+        xhrStart.onreadystatechange = function() {
+            if (xhrStart.readyState !== 4) return
+            launcherOk = true
+            startPosted = true
+            if (xhrStart.status >= 200 && xhrStart.status < 300) {
+                try {
+                    var r = JSON.parse(xhrStart.responseText || '{}')
+                    if (r && r.success === false) startError = r.error || 'launcher 启动失败'
+                } catch (e) {}
+            } else if (xhrStart.status === 409) {
+                // 已有启动请求进行中，继续轮询 health
+            } else if (xhrStart.status > 0) {
+                startError = 'launcher 返回 ' + xhrStart.status
+                try {
+                    var errBody = JSON.parse(xhrStart.responseText || '{}')
+                    if (errBody.error) startError = errBody.error
+                } catch (e2) {}
+            }
+        }
+        xhrStart.onerror = function() { startError = '无法连接 Launcher (14097)' }
+        xhrStart.ontimeout = function() { startError = 'Launcher 启动超时' }
+        xhrStart.send(JSON.stringify({ cwd: cwd, port: 14096 }))
+    } catch (e) {
+        startError = '无法请求 Launcher: ' + (e.message || e)
+    }
+
+    // 探测 launcher 是否在线
+    try {
+        var xhrLauncher = new XMLHttpRequest()
+        xhrLauncher.timeout = 3000
+        xhrLauncher.open('GET', launcherUrl + '/status', true)
+        xhrLauncher.onreadystatechange = function() {
+            if (xhrLauncher.readyState === 4 && xhrLauncher.status === 200) launcherOk = true
+        }
+        xhrLauncher.send()
+    } catch (e3) {}
+
+    pollUntilOpenCodeHealthy(function() {
+        onServerConnected()
+    }, function() {
+        $btnStart.disabled = false
+        $btnStart.innerHTML = '<span class="icon-play"></span>启动服务'
+        if (!launcherOk) {
+            $setupStatus.textContent = 'Launcher 未运行（端口 14097）。请运行 node install-addons.js 或重启 WPS。'
+        } else if (startError) {
+            $setupStatus.textContent = '启动失败: ' + startError
+        } else {
+            $setupStatus.textContent = '启动失败：服务未就绪。请确认已安装 opencode（npm i -g opencode-ai），并检查工作目录是否有效。'
+        }
+        try { alert($setupStatus.textContent) } catch (e) {}
+    }, { maxRetries: 45 })
+}
+
+function stopOpenCode() {
+    // 通过 main.js 命令通道停止
+    setPS('opencode_command', JSON.stringify({cmd: 'stop', ts: Date.now()}))
+    SERVER_RUNNING = false
+    CONNECTED = false
+    if (SSE) { SSE.close(); SSE = null }
+    updateServerStatus(false)
+    showSetup()
+    $setupStatus.textContent = '服务已停止。点击「启动服务」可重新连接。'
+}
+
+function onServerConnected() {
+    SERVER_RUNNING = true
+    CONNECTED = true
+    updateServerStatus(true)
+    showChat()
+    applyPreferredAgent()
+    fetchAvailableModels(function() { $modelName.textContent = CURRENT_MODEL || 'AI 模型' })
+    fetchAvailableAgents(function() { 
+        applyPreferredAgent()
+        var displayName = CURRENT_AGENT || '智能体'
+        $agentName.textContent = displayName
+    })
+    var sid = getPS('opencode_session_id')
+    if (sid) { SESSION_ID = sid; loadSessionMessages(sid) } else { createNewSession(function() { connectSSE() }); return }
+    connectSSE()
+    startHealthCheck()
+}
+
+/** 根据当前 WPS 应用自动选用更合适的 agent（仅在仍是默认 expert 时切换） */
+function detectPreferredAgent() {
+    try {
+        if (window.Application.ActiveWorkbook) return 'wps-excel'
+    } catch (e) {}
+    try {
+        if (window.Application.ActivePresentation) return 'wps-ppt'
+    } catch (e2) {}
+    try {
+        if (window.Application.ActiveDocument) return 'wps-word'
+    } catch (e3) {}
+    return ''
+}
+function applyPreferredAgent() {
+    var preferred = detectPreferredAgent()
+    if (!preferred) return
+    if (!CURRENT_AGENT || CURRENT_AGENT === 'wps-expert' || CURRENT_AGENT === DEFAULT_AGENT) {
+        CURRENT_AGENT = preferred
+        try { PERSIST.agent = preferred } catch (e) {}
+        if ($agentName) $agentName.textContent = preferred
+    }
+}
+
+function updateServerStatus(running) {
+    $serverDot.className = 'status-dot' + (running ? ' running' : '')
+    $serverLabel.className = 'status-label' + (running ? ' running' : '')
+    $serverLabel.textContent = running ? '运行中' : '已停止'
+}
+
+// --- Health check (detect server crash) ---
+function startHealthCheck() {
+    stopHealthCheck()
+    HEALTH_CHECK_TIMER = setInterval(function() {
+        fetchJSON('GET', '/global/health', null, function(data) {
+            var ok = data && data.healthy
+            if (!ok && SERVER_RUNNING) {
+                SERVER_RUNNING = false; CONNECTED = false
+                if (SSE) { SSE.close(); SSE = null }
+                updateServerStatus(false)
+                showSetup()
+                $setupStatus.textContent = '服务已断开，请重新启动以继续。'
+            }
+            if (ok) { SERVER_RUNNING = true; updateServerStatus(true) }
+        }, function() {
+            if (SERVER_RUNNING) {
+                SERVER_RUNNING = false; CONNECTED = false
+                if (SSE) { SSE.close(); SSE = null }
+                updateServerStatus(false)
+                showSetup()
+                $setupStatus.textContent = '服务已断开，请重新启动以继续。'
+            }
+        })
+    }, 10000)
+}
+function stopHealthCheck() { if (HEALTH_CHECK_TIMER) { clearInterval(HEALTH_CHECK_TIMER); HEALTH_CHECK_TIMER = null } }
+
+// --- Dropdowns ---
+function closeAllDropdowns() {
+    var els = document.querySelectorAll('.dropdown,.dropdown-backdrop,.sidebar-backdrop,.sidebar')
+    for (var i = 0; i < els.length; i++) els[i].parentNode.removeChild(els[i])
+    var actives = document.querySelectorAll('.bb-btn.active')
+    for (var i = 0; i < actives.length; i++) actives[i].classList.remove('active')
+}
+function createDropdown(anchorEl, html, direction) {
+    closeAllDropdowns()
+    var backdrop = document.createElement('div')
+    backdrop.className = 'dropdown-backdrop'
+    backdrop.onclick = closeAllDropdowns
+    document.body.appendChild(backdrop)
+    var dd = document.createElement('div')
+    dd.className = 'dropdown ' + (direction || 'bottom-up')
+    dd.innerHTML = html
+    dd.onclick = function(e) { e.stopPropagation() }
+    anchorEl.style.position = 'relative'
+    anchorEl.appendChild(dd)
+    if (anchorEl.classList) anchorEl.classList.add('active')
+}
+/**
+ * HTML 转义，防止 XSS
+ * @param {string} s - 待转义字符串
+ * @returns {string} 转义后的字符串
+ */
+function escapeHtml(s) {
+    if (typeof s !== 'string') return '';
+    return s.replace(/[<>&"']/g, function(c) {
+        var map = { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' };
+        return map[c];
+    });
+}
+function escapeAttr(s) { return s.replace(/'/g, "\\'").replace(/"/g, '&quot;') }
+
+// Mode dropdown
+function toggleModeDropdown(e) {
+    e.stopPropagation()
+    var html = '<div class="dd-item' + (CURRENT_MODE === 'build' ? ' selected' : '') + '" onclick="selectMode(\'build\')"><span>构建</span>' + (CURRENT_MODE === 'build' ? '<span class="dd-check">&#10003;</span>' : '') + '</div>' +
+        '<div class="dd-item' + (CURRENT_MODE === 'plan' ? ' selected' : '') + '" onclick="selectMode(\'plan\')"><span>规划</span>' + (CURRENT_MODE === 'plan' ? '<span class="dd-check">&#10003;</span>' : '') + '</div>'
+    createDropdown(document.getElementById('bb-mode'), html, 'bottom-up')
+}
+function selectMode(mode) { CURRENT_MODE = mode; document.getElementById('mode-label').textContent = mode === 'build' ? '构建' : '规划'; closeAllDropdowns() }
+
+// Provider dropdown
+function toggleProviderDropdown(e) {
+    e.stopPropagation()
+    var btn = document.getElementById('bb-provider')
+    createDropdown(btn, '<div class="dd-header">加载中...</div>', 'bottom-up')
+    fetchAvailableModels(function() {
+        closeAllDropdowns()
+        var html = '<div class="dd-header">选择供应商</div>'
+        for (var i = 0; i < AVAILABLE_PROVIDERS.length; i++) {
+            var p = AVAILABLE_PROVIDERS[i]
+            var sel = (p.id === CURRENT_PROVIDER)
+            html += '<div class="dd-item' + (sel ? ' selected' : '') + '" onclick="selectProvider(\'' + p.id + '\')">'
+            html += '<span>' + p.name + '</span>'
+            if (sel) html += '<span class="dd-check">&#10003;</span>'
+            html += '</div>'
+        }
+        if (AVAILABLE_PROVIDERS.length === 0) {
+            html += '<div class="dd-item"><span style="color:#999">暂无供应商</span></div>'
+        }
+        createDropdown(btn, html, 'bottom-up')
+    })
+}
+function selectProvider(id) {
+    CURRENT_PROVIDER = id
+    var p = AVAILABLE_PROVIDERS.find(function(x) { return x.id === id })
+    $providerName.textContent = p ? p.name : id
+    closeAllDropdowns()
+    updateModelsForProvider()
+}
+function updateModelsForProvider() {
+    var p = AVAILABLE_PROVIDERS.find(function(x) { return x.id === CURRENT_PROVIDER })
+    if (p && p.models) {
+        AVAILABLE_MODELS = p.models.slice()
+        if (AVAILABLE_MODELS.length > 0) {
+            CURRENT_MODEL = AVAILABLE_MODELS[0].id
+            $modelName.textContent = AVAILABLE_MODELS[0].name
+        }
+    }
+}
+
+// Model dropdown
+var AVAILABLE_LEVELS = ['balanced', 'high', 'low']
+
+function toggleLevelDropdown(e) {
+    e.stopPropagation()
+    var btn = document.getElementById('bb-level')
+    var html = '<div class="dd-header">选择推理级别</div>'
+    var levels = [
+        { id: 'balanced', name: '中等', desc: '良好的推理和速度' },
+        { id: 'high', name: '高', desc: '最佳推理，可能较慢' },
+        { id: 'low', name: '低', desc: '响应更快，推理较少' }
+    ]
+    for (var i = 0; i < levels.length; i++) {
+        var l = levels[i]
+        var sel = (CURRENT_LEVEL === l.id)
+        html += '<div class="dd-item' + (sel ? ' selected' : '') + '" onclick="selectLevel(\'' + l.id + '\')">'
+        html += '<span>' + l.name + '</span><span class="dd-desc">' + l.desc + '</span>'
+        if (sel) html += '<span class="dd-check">&#10003;</span>'
+        html += '</div>'
+    }
+    createDropdown(btn, html, 'bottom-up')
+}
+
+function selectLevel(id) {
+    CURRENT_LEVEL = id
+    var labels = { balanced: ' 中', high: ' 高', low: ' 低' }
+    document.getElementById('level-label').textContent = labels[id] || ' 中'
+    closeAllDropdowns()
+}
+
+function toggleModelDropdown(e) {
+    e.stopPropagation()
+    var btn = document.getElementById('bb-model')
+    if (AVAILABLE_MODELS.length === 0) {
+        createDropdown(btn, '<div class="dd-header">加载模型中...</div>', 'bottom-up')
+        fetchAvailableModels(function() { closeAllDropdowns(); toggleModelDropdown(e) })
+        return
+    }
+    var html = '<div class="dd-header">选择模型</div>'
+    for (var i = 0; i < AVAILABLE_MODELS.length; i++) {
+        var m = AVAILABLE_MODELS[i]
+        var sel = (m.id === CURRENT_MODEL)
+        html += '<div class="dd-item' + (sel ? ' selected' : '') + '" onclick="selectModel(\'' + escapeAttr(m.id) + '\')">'
+        html += '<span>' + escapeHtml(m.name || m.id) + '</span><span style="display:flex;align-items:center;gap:4px">'
+        if (m.free) html += '<span class="dd-badge free">Free</span>'
+        if (sel) html += '<span class="dd-check">&#10003;</span>'
+        html += '</span></div>'
+    }
+    createDropdown(btn, html, 'bottom-up')
+}
+function selectModel(id) { CURRENT_MODEL = id; PERSIST.model = id; $modelName.textContent = id; closeAllDropdowns() }
+var FALLBACK_MODELS = [
+    { id: 'opencode/deepseek-v4-flash-free', name: 'DeepSeek V4 Flash Free', providerID: 'opencode', free: true }
+]
+var FALLBACK_PROVIDERS = [
+    { id: 'opencode', name: 'OpenCode', models: FALLBACK_MODELS }
+]
+function fetchAvailableModels(cb) {
+    // 主数据源：从 OpenCode 服务器获取已配置的提供商和模型
+    fetchJSON('GET', '/config/providers', null, function(data) {
+        if (data && data.providers && data.providers.length > 0) {
+            var providers = []
+            var models = []
+            for (var pi = 0; pi < data.providers.length; pi++) {
+                var p = data.providers[pi]
+                var providerModels = []
+                for (var mid in p.models) {
+                    var m = p.models[mid]
+                    var fullId = p.id + '/' + (m.id || mid)
+                    providerModels.push({ id: fullId, name: m.name || mid, providerID: p.id })
+                }
+                providers.push({ id: p.id, name: p.name || p.id, models: providerModels })
+                for (var mi = 0; mi < providerModels.length; mi++) {
+                    models.push(providerModels[mi])
+                }
+            }
+            AVAILABLE_PROVIDERS = providers
+            AVAILABLE_MODELS = models
+            // 尝试设置默认模型（用户手动选择优先于服务端默认）
+            if (!CURRENT_MODEL && data.default) {
+                var defaults = Object.keys(data.default)
+                if (defaults.length > 0) {
+                    var defProvider = defaults[0]
+                    var defModelId = data.default[defProvider]
+                    var defModel = defProvider + '/' + defModelId
+                    for (var i = 0; i < models.length; i++) {
+                        if (models[i].id === defModel) {
+                            CURRENT_MODEL = defModel
+                            break
+                        }
+                    }
+                }
+            }
+        } else {
+            // 服务器不可用或未配置时使用最小后备列表
+            AVAILABLE_MODELS = FALLBACK_MODELS.slice()
+            AVAILABLE_PROVIDERS = FALLBACK_PROVIDERS.slice()
+        }
+        if (!CURRENT_MODEL && AVAILABLE_MODELS.length > 0) { CURRENT_MODEL = AVAILABLE_MODELS[0].id }
+        if (cb) cb()
+    }, function() {
+        // 网络/HTTP 错误时使用后备方案
+        AVAILABLE_MODELS = FALLBACK_MODELS.slice()
+        AVAILABLE_PROVIDERS = FALLBACK_PROVIDERS.slice()
+        if (!CURRENT_MODEL && AVAILABLE_MODELS.length > 0) { CURRENT_MODEL = AVAILABLE_MODELS[0].id }
+        if (cb) cb()
+    })
+}
+
+function fetchAvailableAgents(cb) {
+    fetchJSON('GET', '/agent', null, function(agents) {
+        if (agents && agents.data) {
+            AVAILABLE_AGENTS = agents.data
+            console.log('[Agent] Loaded:', AVAILABLE_AGENTS.length, 'agents')
+            if (AVAILABLE_AGENTS.length > 0 && !CURRENT_AGENT) {
+                for (var i = 0; i < AVAILABLE_AGENTS.length; i++) {
+                    if (AVAILABLE_AGENTS[i].name === DEFAULT_AGENT) {
+                        CURRENT_AGENT = DEFAULT_AGENT
+                        break
+                    }
+                }
+                if (!CURRENT_AGENT) CURRENT_AGENT = AVAILABLE_AGENTS[0].name
+            }
+        } else {
+            console.log('[Agent] No data')
+        }
+        if (cb) cb()
+    }, function(s, t) {
+        console.log('[Agent] Error:', s, t)
+        if (cb) cb()
+    })
+}
+
+/**
+ * 切换智能体选择下拉菜单
+ * @param {Event} e - 点击事件
+ */
+function toggleAgentDropdown(e) {
+    e.stopPropagation()
+    var btn = document.getElementById('bb-agent')
+    createDropdown(btn, '<div class="dd-header">加载中...</div>', 'bottom-up')
+    
+    fetchJSON('GET', '/agent', null, function(resp) {
+        var agents = resp && resp.data ? resp.data : (Array.isArray(resp) ? resp : [])
+        closeAllDropdowns()
+        var html = '<div class="dd-header">选择智能体</div>'
+        if (agents.length === 0) {
+            html += '<div class="dd-item"><span style="color:#999">未找到智能体</span></div>'
+        } else {
+            for (var i = 0; i < agents.length; i++) {
+                var a = agents[i]
+                var name = a.name || a.id || 'unknown'
+                var sel = (name === CURRENT_AGENT)
+                html += '<div class="dd-item' + (sel ? ' selected' : '') + '" onclick="selectAgent(\'' + escapeAttr(name) + '\')">'
+                html += '<span>' + escapeHtml(name) + '</span>'
+                if (sel) html += '<span class="dd-check">&#10003;</span>'
+                html += '</div>'
+            }
+        }
+        createDropdown(btn, html, 'bottom-up')
+    }, function(s, t) {
+        closeAllDropdowns()
+        var errMsg = s === 0 ? (t || '网络错误') : 'HTTP ' + s
+        createDropdown(btn, '<div class="dd-header">' + escapeHtml(errMsg) + '</div>', 'bottom-up')
+    })
+}
+function selectAgent(id) { CURRENT_AGENT = id; PERSIST.agent = id; $agentName.textContent = id; closeAllDropdowns() }
+
+// Session menu
+function toggleSessionMenu(e) {
+    e.stopPropagation()
+    createDropdown(document.getElementById('session-header-area'),
+        '<div class="dd-item" onclick="renameSession()"><span class="icon-pen"></span><span>重命名</span></div><div class="dd-divider"></div><div class="dd-item dd-item-danger" onclick="deleteSession()"><span class="icon-trash"></span><span>删除</span></div>', 'top-down')
+}
+function renameSession() {
+    closeAllDropdowns()
+    if (!SESSION_ID) return
+    var backdrop = document.createElement('div'); backdrop.className = 'dropdown-backdrop'; document.body.appendChild(backdrop)
+    var renameBox = document.createElement('div')
+    renameBox.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.2);z-index:100;padding:20px;width:260px'
+    renameBox.innerHTML = '<div style="font-size:15px;font-weight:600;margin-bottom:12px">重命名会话</div>' +
+        '<input id="rename-input" type="text" value="' + escapeHtml($sessionTitle.textContent) + '" style="width:100%;border:1px solid #e5e5e5;border-radius:8px;padding:8px 12px;font-size:14px;outline:none;font-family:inherit" />'
+    var btnRow = document.createElement('div'); btnRow.style.cssText = 'display:flex;gap:8px;margin-top:14px;justify-content:flex-end'
+    var cancelBtn = document.createElement('button'); cancelBtn.textContent = '取消'; cancelBtn.style.cssText = 'padding:6px 16px;border:1px solid #e0e0e0;border-radius:8px;background:#fff;cursor:pointer;font-size:13px'
+    var confirmBtn = document.createElement('button'); confirmBtn.textContent = '重命名'; confirmBtn.style.cssText = 'padding:6px 16px;border:none;border-radius:8px;background:#1a1a1a;color:#fff;cursor:pointer;font-size:13px'
+    btnRow.appendChild(cancelBtn); btnRow.appendChild(confirmBtn); renameBox.appendChild(btnRow); document.body.appendChild(renameBox)
+    var input = document.getElementById('rename-input'); input.focus(); input.select()
+    function closeRename() { if (renameBox.parentNode) document.body.removeChild(renameBox); if (backdrop.parentNode) document.body.removeChild(backdrop) }
+    function doRename() { var n = input.value.trim(); if (!n) return; closeRename(); fetchJSON('PATCH', '/session/' + SESSION_ID, { title: n }, function(r) { var d = r && r.data ? r.data : r; if (d) $sessionTitle.textContent = d.title || d.slug || n }) }
+    backdrop.onclick = closeRename; cancelBtn.onclick = closeRename; confirmBtn.onclick = doRename
+    input.onkeydown = function(e) { if (e.key === 'Enter') doRename(); if (e.key === 'Escape') closeRename() }
+}
+function deleteSession() {
+    closeAllDropdowns()
+    if (!SESSION_ID) return
+    var backdrop = document.createElement('div'); backdrop.className = 'dropdown-backdrop'; document.body.appendChild(backdrop)
+    var confirmBox = document.createElement('div')
+    confirmBox.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.2);z-index:100;padding:20px;width:260px'
+    confirmBox.innerHTML = '<div style="font-size:15px;font-weight:600;margin-bottom:12px">删除会话</div><div style="font-size:14px;color:#666;margin-bottom:16px">确定要删除此会话吗？</div>'
+    var btnRow = document.createElement('div'); btnRow.style.cssText = 'display:flex;gap:8px;justify-content:flex-end'
+    var cancelBtn = document.createElement('button'); cancelBtn.textContent = '取消'; cancelBtn.style.cssText = 'padding:6px 16px;border:1px solid #e0e0e0;border-radius:8px;background:#fff;cursor:pointer;font-size:13px'
+    var deleteBtn = document.createElement('button'); deleteBtn.textContent = '删除'; deleteBtn.style.cssText = 'padding:6px 16px;border:none;border-radius:8px;background:#e53935;color:#fff;cursor:pointer;font-size:13px'
+    btnRow.appendChild(cancelBtn); btnRow.appendChild(deleteBtn); confirmBox.appendChild(btnRow); document.body.appendChild(confirmBox)
+    function closeConfirm() { if (confirmBox.parentNode) document.body.removeChild(confirmBox); if (backdrop.parentNode) document.body.removeChild(backdrop) }
+    backdrop.onclick = closeConfirm; cancelBtn.onclick = closeConfirm
+    deleteBtn.onclick = function() {
+        closeConfirm(); var deletedId = SESSION_ID
+        fetchJSON('DELETE', '/session/' + deletedId, null, function() {
+            fetchJSON('GET', '/session', null, function(sessions) {
+                var list = sessions && sessions.data ? sessions.data : (Array.isArray(sessions) ? sessions : [])
+                var other = null
+                for (var i = 0; i < list.length; i++) { if (list[i].id !== deletedId) { other = list[i]; break } }
+                if (other) { SESSION_ID = other.id; setPS('opencode_session_id', SESSION_ID); LAST_INJECTED_CONTEXT = ''; $sessionTitle.textContent = other.title || other.slug || '新会话'; $messages.innerHTML = ''; loadSessionMessages(SESSION_ID); if (!SSE) connectSSE() }
+                else { SESSION_ID = ''; setPS('opencode_session_id', ''); $messages.innerHTML = ''; createNewSession(function() { if (!SSE) connectSSE() }) }
+            })
+        })
+    }
+}
+
+// Sidebar
+function openSidebar() {
+    closeAllDropdowns()
+    var backdrop = document.createElement('div'); backdrop.className = 'sidebar-backdrop'; backdrop.onclick = closeSidebar; document.body.appendChild(backdrop)
+    var sb = document.createElement('div'); sb.className = 'sidebar'; sb.id = 'sidebar'
+    sb.innerHTML = '<div class="sidebar-header"><span>会话</span><button class="sidebar-close" onclick="closeSidebar()">&#10005;</button></div><div class="sidebar-list" id="sidebar-list"><div style="padding:16px;color:#999;font-size:13px">加载中...</div></div>'
+    document.body.appendChild(sb)
+    fetchJSON('GET', '/session', null, function(sessions) {
+        var list = sessions && sessions.data ? sessions.data : (Array.isArray(sessions) ? sessions : [])
+        var el = document.getElementById('sidebar-list'); if (!el) return
+        if (!list.length) { el.innerHTML = '<div style="padding:16px;color:#999;font-size:13px">暂无会话</div>'; return }
+        var html = ''
+        for (var i = 0; i < list.length; i++) { var s = list[i], active = (s.id === SESSION_ID); var date = s.time ? new Date(s.time.updated || s.time.created) : null; var ts = date ? (date.getMonth()+1)+'/'+date.getDate() : ''; html += '<div class="sidebar-item' + (active ? ' active' : '') + '" onclick="switchSession(\'' + s.id + '\')"><span class="sl-slug">' + escapeHtml(s.title || s.slug || s.id) + '</span><span class="sl-time">' + ts + '</span></div>' }
+        el.innerHTML = html
+    })
+}
+function closeSidebar() { var els = document.querySelectorAll('.sidebar-backdrop,.sidebar'); for (var i = 0; i < els.length; i++) els[i].parentNode.removeChild(els[i]) }
+function switchSession(id) { closeSidebar(); SESSION_ID = id; setPS('opencode_session_id', id); LAST_INJECTED_CONTEXT = ''; loadSessionMessages(id) }
+
+// --- Status ---
+function setStatus(s) { IS_BUSY = (s === 'busy'); $statusDot.className = 'dot ' + (IS_BUSY ? 'busy' : 'idle'); updateInputState() }
+
+// --- Fetch (with retry) ---
+/**
+ * 带重试机制的 HTTP 请求
+ * @param {string} method - HTTP 方法
+ * @param {string} path - 请求路径
+ * @param {object|null} body - 请求体
+ * @param {function} onSuccess - 成功回调
+ * @param {function} [onError] - 失败回调
+ * @param {number} [timeout] - 超时时间(ms)
+ * @param {number} [maxRetries] - 最大重试次数
+ */
+function fetchWithRetry(method, path, body, onSuccess, onError, timeout, maxRetries) {
+    maxRetries = maxRetries || CONSTANTS.MAX_RETRIES || 3;
+    var attempts = 0;
+    var xhr;
+
+    function doRequest() {
+        attempts++;
+        if (xhr) xhr.abort();
+        xhr = new XMLHttpRequest();
+        xhr.timeout = timeout || 15000;
+
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    try { onSuccess(JSON.parse(xhr.responseText)) } catch(e) { onSuccess(null) }
+                } else if (xhr.status > 0) {
+                    if (attempts < maxRetries) {
+                        console.log('[fetch] Retry ' + attempts + '/' + maxRetries + ' for ' + path);
+                        setTimeout(doRequest, 1000 * attempts);
+                    } else if (onError) {
+                        onError(xhr.status, xhr.responseText);
+                    }
+                } else {
+                    // xhr.status === 0: 请求被中断/网络不可达，由 ontimout/onerror 处理
+                    console.log('[fetch] Status 0 for ' + path + ' (ignored, handled by timeout/error)');
+                }
+            }
+        };
+
+        xhr.onerror = function() {
+            if (attempts < maxRetries) {
+                console.log('[fetch] Network error, retry ' + attempts + '/' + maxRetries);
+                setTimeout(doRequest, 1000 * attempts);
+            } else if (onError) {
+                onError(0, '网络错误');
+            }
+        };
+
+        xhr.ontimeout = function() {
+            if (attempts < maxRetries) {
+                console.log('[fetch] Timeout, retry ' + attempts + '/' + maxRetries);
+                setTimeout(doRequest, 1000 * attempts);
+            } else if (onError) {
+                onError(0, '请求超时');
+            }
+        };
+
+        xhr.open(method, API_BASE + path, true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        setOpenCodeDirectoryHeader(xhr)
+        if (body) xhr.send(JSON.stringify(body)); else xhr.send();
+    }
+
+    doRequest();
+}
+
+function fetchJSON(method, path, body, onSuccess, onError, timeout) {
+    fetchWithRetry(method, path, body, onSuccess, onError, timeout, CONSTANTS.MAX_RETRIES);
+}
+
+function postMessage(path, body, onError, timeout) {
+    var xhr = new XMLHttpRequest(); xhr.timeout = timeout || UPLOAD_TIMEOUT
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState !== 4) return
+        if (xhr.status >= 400) {
+            if (onError) onError(xhr.status, xhr.responseText)
+            return
+        }
+        if (xhr.status >= 200 && xhr.status < 300 && path.indexOf('/message') !== -1 && !body.noReply) {
+            try {
+                var resp = JSON.parse(xhr.responseText || '{}')
+                if (!applyAssistantHttpResponse(resp)) {
+                    if (AWAITING_REPLY) {
+                        showStreamingPlaceholder()
+                        var peek = extractAssistantContent(resp)
+                        uiLog('POST 完成但无正文' + (peek && peek.info ? (' role=' + peek.info.role + ' parent=' + (peek.info.parentID || '') + ' lastUser=' + (LAST_USER_MSG_ID || '')) : (' keys=' + Object.keys(resp || {}).join(','))) + '，改轮询')
+                        scheduleReplyPolls()
+                    }
+                } else {
+                    uiLog('POST 返回正文，已渲染')
+                }
+            } catch (e) { logError('postMessage parse', e); if (AWAITING_REPLY) scheduleReplyPolls() }
+        }
+    }
+    xhr.onerror = function() { if (onError) onError(0, 'Network error') }
+    xhr.ontimeout = function() {
+        console.log('[Chat] POST timeout (SSE still active)')
+        if (AWAITING_REPLY) scheduleReplyPolls()
+    }
+    xhr.open('POST', API_BASE + path, true); xhr.setRequestHeader('Content-Type', 'application/json');
+    setOpenCodeDirectoryHeader(xhr)
+    xhr.send(JSON.stringify(body))
+}
+
+/** 异步发消息（204），避免 WPS 内长阻塞 XHR 丢 body；靠轮询/SSE 取回复 */
+function postPromptAsync(body, onError) {
+    var xhr = new XMLHttpRequest()
+    xhr.timeout = NETWORK_TIMEOUT
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState !== 4) return
+        if (xhr.status === 404 || xhr.status === 405) {
+            uiLog('prompt_async 不可用，回退 POST /message')
+            postMessage('/session/' + SESSION_ID + '/message', body, onError)
+            return
+        }
+        if (xhr.status >= 400) {
+            if (onError) onError(xhr.status, xhr.responseText)
+            return
+        }
+        uiLog('prompt_async 已接受，轮询回复…')
+        scheduleReplyPolls()
+    }
+    xhr.onerror = function() {
+        uiLog('prompt_async 网络错误，回退 POST /message')
+        postMessage('/session/' + SESSION_ID + '/message', body, onError)
+    }
+    xhr.ontimeout = function() {
+        uiLog('prompt_async 超时，回退 POST /message')
+        postMessage('/session/' + SESSION_ID + '/message', body, onError)
+    }
+    xhr.open('POST', API_BASE + '/session/' + SESSION_ID + '/prompt_async', true)
+    xhr.setRequestHeader('Content-Type', 'application/json')
+    setOpenCodeDirectoryHeader(xhr)
+    xhr.send(JSON.stringify(body))
+}
+
+function clearReplyPollTimers() {
+    for (var i = 0; i < replyPollTimers.length; i++) clearTimeout(replyPollTimers[i])
+    replyPollTimers = []
+}
+
+/** 在 WPS 中 SSE 不可靠时，按间隔主动拉消息列表 */
+function scheduleReplyPolls() {
+    clearReplyPollTimers()
+    var delays = [600, 1500, 3000, 5000, 8000, 12000, 18000, 28000, 45000]
+    for (var i = 0; i < delays.length; i++) {
+        (function(delay) {
+            replyPollTimers.push(setTimeout(function() {
+                if (!AWAITING_REPLY || RECEIVED_VISIBLE_TEXT) return
+                pollLatestAssistantReply('t' + delay)
+            }, delay))
+        })(delays[i])
+    }
+}
+
+// --- Session ---
+function createNewSession(cb) {
+    fetchJSON('POST', '/session', { title: '新会话' }, function(resp) {
+        var data = resp && resp.data ? resp.data : resp
+        if (data && data.id) {
+            SESSION_ID = data.id; setPS('opencode_session_id', SESSION_ID); $sessionTitle.textContent = data.title || data.slug || '新会话'; $messages.innerHTML = ''; LAST_INJECTED_CONTEXT = ''
+            PENDING_ATTACHMENTS = []; renderPendingAttachments(); updateSendButton()
+            if (cb) cb()
+        }
+    }, function(s, t) { addSystemMessage('会话错误: ' + (t || s)) })
+}
+function newSession() { if (IS_BUSY) return; createNewSession(function() { if (!SSE) connectSSE() }) }
+/**
+ * 加载指定会话的消息历史
+ * @param {string} sid - 会话 ID
+ */
+function loadSessionMessages(sid) {
+    fetchJSON('GET', '/session/' + sid + '/message', null, function(msgs) {
+        $messages.innerHTML = ''; if (!msgs) return
+        var list = msgs.data ? msgs.data : (Array.isArray(msgs) ? msgs : [msgs])
+        for (var i = 0; i < list.length; i++) renderHistoryMessage(list[i])
+        scrollToBottom()
+    })
+    fetchJSON('GET', '/session/' + sid, null, function(sess) { var d = sess && sess.data ? sess.data : sess; if (d) $sessionTitle.textContent = d.title || d.slug || '新会话' })
+}
+function renderHistoryMessage(msg) {
+    if (!msg || !msg.info) return
+    var parts = msg.parts || []
+    if (msg.info.role === 'user') {
+        var texts = []
+        var atts = []
+        for (var i = 0; i < parts.length; i++) {
+            var p = parts[i]
+            if (p.type === 'text' && !p.ignored && !(p.text && p.text.indexOf('<wps-context>') === 0)) texts.push(p.text)
+            if (p.type === 'file' && p.url) {
+                atts.push({
+                    name: p.filename || 'file',
+                    mime: p.mime || '',
+                    dataUrl: p.url,
+                    isImage: isVisionImageMime(p.mime || '')
+                })
+            }
+        }
+        if (texts.length > 0 || atts.length > 0) addUserMessage(texts.join('\n'), atts)
+    } else if (msg.info.role === 'assistant') {
+        var reasoning = '', text = ''
+        for (var i = 0; i < parts.length; i++) { if (parts[i].type === 'reasoning' && parts[i].text) reasoning += parts[i].text; if (parts[i].type === 'text' && parts[i].text) text += parts[i].text }
+        if (text || reasoning) addAssistantMessage(text, reasoning)
+        if (msg.info.modelID && !CURRENT_MODEL) { CURRENT_MODEL = msg.info.modelID; $modelName.textContent = CURRENT_MODEL }
+    }
+}
+
+// --- SSE ---
+var sseReconnectTimer = null;
+var sseReconnectDelay = 1000;
+/**
+ * 更新 SSE 连接状态 UI
+ */
+function updateConnectionStatus() {
+    // SSE 连接状态变化时更新 UI（目前由健康检查自动处理）
+    // 状态变量 CONNECTED 已同步，无需额外 UI 操作
+}
+/**
+ * 连接 SSE 事件流接收服务端推送
+ */
+function connectSSE() {
+    if (SSE) { SSE.close(); SSE = null }
+    try {
+        SSE = new EventSource(API_BASE + '/global/event' + (function() {
+            var dir = PROJECT_DIR || getPS('opencode_cwd') || getEffectiveUserHome()
+            if (!dir) return ''
+            return '?directory=' + encodeURIComponent(dir.replace(/\\\\/g, '\\'))
+        })())
+
+        SSE.onopen = function() {
+            console.log('[SSE] Connected');
+            CONNECTED = true;
+            sseReconnectDelay = 1000;
+            updateConnectionStatus();
+            if (sseReconnectTimer) { clearTimeout(sseReconnectTimer); sseReconnectTimer = null; }
+        };
+
+        SSE.onmessage = function(ev) {
+            try { handleSSEEvent(JSON.parse(ev.data)) } catch(e) { logError('SSE message', e); }
+        };
+
+        SSE.onerror = function() {
+            console.log('[SSE] Connection error, will reconnect...');
+            CONNECTED = false;
+            updateConnectionStatus();
+            if (SSE) { SSE.close(); SSE = null; }
+            // 自动重连（指数退避，最大30秒）
+            if (!sseReconnectTimer) {
+                sseReconnectTimer = setTimeout(function() {
+                    sseReconnectTimer = null;
+                    if (SESSION_ID) {
+                        console.log('[SSE] Reconnecting...');
+                        connectSSE();
+                    }
+                }, sseReconnectDelay);
+                sseReconnectDelay = Math.min(sseReconnectDelay * 2, 30000);
+            }
+        };
+    } catch(e) { logError('SSE init', e); }
+}
+function handleSSEEvent(data) {
+    if (!data || !data.payload) return
+    var type = data.payload.type, props = data.payload.properties || {}
+    if (props.sessionID && props.sessionID !== SESSION_ID) return
+    switch(type) {
+        case 'session.status':
+            if (props.status) {
+                if (props.status.type === 'busy') {
+                    // 仅在本轮等待回复时进入 busy，避免回复结束后仍被 SSE busy 锁住停止键
+                    if (!AWAITING_REPLY) break
+                    lastBusyAt = Date.now()
+                    clearIdleFinalizeTimer()
+                    setStatus('busy')
+                    uiLog('会话 busy')
+                    if (!document.getElementById('streaming-msg')) showStreamingPlaceholder()
+                } else if (props.status.type === 'idle') {
+                    if (!AWAITING_REPLY) break
+                    uiLog('会话 idle（可能为工具间隙）')
+                    // 已有可见正文且会话 idle：很快收尾，避免一直停在停止键
+                    if (RECEIVED_VISIBLE_TEXT) {
+                        setTimeout(function() {
+                            if (AWAITING_REPLY && RECEIVED_VISIBLE_TEXT) endUserTurn('idle-after-text')
+                        }, 600)
+                    } else {
+                        scheduleIdleFinalize()
+                    }
+                }
+            }
+            break
+        case 'message.updated':
+            if (props.info) rememberMessageRole(props.info)
+            if (props.info && props.info.role === 'assistant' && !props.info.finish) {
+                if (!AWAITING_REPLY && !USER_MESSAGE_DISPATCHED) break
+                clearIdleFinalizeTimer()
+                lastBusyAt = Date.now()
+                setStatus('busy')
+                AWAITING_REPLY = true
+                bindStreamingMessageId(props.info.id)
+                if (props.info.id !== STREAMING_MSG_ID) {
+                    showStreamingPlaceholder()
+                }
+                if (props.info.modelID && !CURRENT_MODEL) { CURRENT_MODEL = props.info.modelID; $modelName.textContent = CURRENT_MODEL }
+            }
+            if (props.info && props.info.role === 'assistant' && props.info.finish) {
+                var fin = String(props.info.finish)
+                var mid = props.info.id
+                // tool-calls 只是中间步：定稿当前气泡并继续等待，不要结束整轮
+                if (fin === 'tool-calls') {
+                    if (mid && !RENDERED_ASSISTANT_IDS[mid]) {
+                        RENDERED_ASSISTANT_IDS[mid] = true
+                        LAST_RENDERED_ASSISTANT_ID = mid
+                        if (STREAMING_MSG_ID === mid || RECEIVED_VISIBLE_TEXT) finalizeStreaming(true)
+                        RECEIVED_VISIBLE_TEXT = false
+                    }
+                    lastBusyAt = Date.now()
+                    scheduleIdleFinalize()
+                    break
+                }
+                // stop / aborted / error 等终态
+                if (mid && RENDERED_ASSISTANT_IDS[mid] && !document.getElementById('streaming-msg')) {
+                    endUserTurn('finish-already-rendered')
+                    break
+                }
+                bindStreamingMessageId(mid)
+                if (RECEIVED_VISIBLE_TEXT) {
+                    if (mid) { RENDERED_ASSISTANT_IDS[mid] = true; LAST_RENDERED_ASSISTANT_ID = mid }
+                    completeUserTurnFromStream()
+                } else {
+                    fetchAssistantMessageById(mid, function(ok) {
+                        if (!ok) {
+                            pollLatestAssistantReply('finish')
+                            finalizeStreaming(true)
+                            scheduleIdleFinalize()
+                        }
+                    })
+                }
+            }
+            break
+        case 'message.part.updated':
+            if (props.part) {
+                PART_TYPES[props.part.id] = { type: props.part.type, messageID: props.part.messageID }
+                var partMsgId = props.part.messageID
+                if (!partMsgId || MESSAGE_ROLES[partMsgId] === 'user') break
+                if (MESSAGE_ROLES[partMsgId] !== 'assistant') break
+                bindStreamingMessageId(partMsgId)
+                if (props.part.type === 'text' && props.part.messageID === STREAMING_MSG_ID && props.part.text) {
+                    STREAMING_TEXT_PART_ID = props.part.id
+                    STREAMING_TEXT = props.part.text
+                    if (String(props.part.text).trim()) {
+                        RECEIVED_VISIBLE_TEXT = true
+                        lastContentAt = Date.now()
+                    }
+                    clearIdleFinalizeTimer()
+                    lastBusyAt = Date.now()
+                    setStatus('busy')
+                    updateStreamingBubble()
+                }
+                if (props.part.type === 'reasoning' && props.part.messageID === STREAMING_MSG_ID && props.part.text) {
+                    STREAMING_REASONING_PART_ID = props.part.id
+                    STREAMING_REASONING = props.part.text
+                    updateStreamingBubble()
+                }
+            }
+            break
+        case 'message.part.delta':
+            if (props.field === 'text' && props.delta) {
+                clearIdleFinalizeTimer()
+                lastBusyAt = Date.now()
+                var pi = PART_TYPES[props.partID]
+                var deltaMsgId = pi && pi.messageID
+                if (deltaMsgId && MESSAGE_ROLES[deltaMsgId] === 'user') break
+                if (deltaMsgId && MESSAGE_ROLES[deltaMsgId] !== 'assistant') break
+                if (pi && pi.messageID) bindStreamingMessageId(pi.messageID)
+                if (pi) { if (pi.type === 'text') STREAMING_TEXT += props.delta; else if (pi.type === 'reasoning') STREAMING_REASONING += props.delta }
+                else if (props.partID === STREAMING_TEXT_PART_ID) STREAMING_TEXT += props.delta
+                else if (props.partID === STREAMING_REASONING_PART_ID) STREAMING_REASONING += props.delta
+                else break
+                if (String(STREAMING_TEXT).trim()) {
+                    RECEIVED_VISIBLE_TEXT = true
+                    lastContentAt = Date.now()
+                }
+                updateStreamingBubble()
+            } else if (props.field === 'text' && props.delta && props.partID) {
+                var pi2 = PART_TYPES[props.partID]
+                if (pi2 && pi2.messageID && MESSAGE_ROLES[pi2.messageID] !== 'assistant') break
+                if (pi2 && pi2.messageID) bindStreamingMessageId(pi2.messageID)
+                STREAMING_TEXT += props.delta
+                if (String(STREAMING_TEXT).trim()) {
+                    RECEIVED_VISIBLE_TEXT = true
+                    lastContentAt = Date.now()
+                }
+                updateStreamingBubble()
+            }
+            break
+    }
+}
+
+function clearIdleFinalizeTimer() {
+    if (idleFinalizeTimer) { clearTimeout(idleFinalizeTimer); idleFinalizeTimer = null }
+}
+function scheduleIdleFinalize() {
+    if (!AWAITING_REPLY) return
+    clearIdleFinalizeTimer()
+    idleFinalizeTimer = setTimeout(function() {
+        idleFinalizeTimer = null
+        if (!AWAITING_REPLY) return
+
+        if (awaitingSince && Date.now() - awaitingSince > MAX_AWAIT_MS) {
+            AWAITING_REPLY = false
+            USER_MESSAGE_DISPATCHED = false
+            RECEIVED_VISIBLE_TEXT = false
+            clearReplyPollTimers()
+            setStatus('idle')
+            finalizeStreaming(false)
+            addSystemMessage('等待回复超时，请重试或查看 OpenCode 服务')
+            uiLog('等待超时')
+            return
+        }
+
+        if (!USER_MESSAGE_DISPATCHED) {
+            showStreamingPlaceholder()
+            scheduleIdleFinalize()
+            return
+        }
+
+        // 还没有可见正文：继续占位（POST 可能仍在等待，或 SSE 未推到 WPS）
+        if (!RECEIVED_VISIBLE_TEXT) {
+            showStreamingPlaceholder()
+            pollLatestAssistantReply('idle-wait')
+            scheduleIdleFinalize()
+            return
+        }
+
+        // 已有正文：以「正文不再更新」为准收尾，不被持续 busy 事件拖住
+        var contentStableMs = lastContentAt ? (Date.now() - lastContentAt) : 0
+        if (contentStableMs < Math.max(IDLE_FINALIZE_DELAY, 2000)) {
+            pollLatestAssistantReply('idle-text')
+            scheduleIdleFinalize()
+            return
+        }
+
+        completeUserTurnFromStream()
+    }, IDLE_FINALIZE_DELAY)
+}
+
+/** 结束本轮等待：恢复发送按钮，清除停止键 */
+function endUserTurn(reason) {
+    if (!AWAITING_REPLY && !IS_BUSY) return
+    clearIdleFinalizeTimer()
+    clearReplyPollTimers()
+    finalizeStreaming(false)
+    AWAITING_REPLY = false
+    USER_MESSAGE_DISPATCHED = false
+    RECEIVED_VISIBLE_TEXT = false
+    setStatus('idle')
+    updateRunStatus('')
+    uiLog(reason ? ('本轮结束: ' + reason) : '本轮回复完成')
+}
+
+/** SSE 流式已有正文时，定稿并结束本轮 */
+function completeUserTurnFromStream() {
+    clearIdleFinalizeTimer()
+    clearReplyPollTimers()
+    var el = document.getElementById('streaming-msg')
+    var text = STREAMING_TEXT
+    var reasoning = STREAMING_REASONING
+    var mid = STREAMING_MSG_ID
+    if (mid) {
+        RENDERED_ASSISTANT_IDS[mid] = true
+        LAST_RENDERED_ASSISTANT_ID = mid
+    }
+    if (el && (text || reasoning)) {
+        finalizeStreaming(false)
+    } else if (text || reasoning) {
+        // 仅当还没有对应气泡时才新建，避免与 SSE 定稿重复
+        if (!mid || !document.querySelector('.msg-assistant[data-msgid="' + mid + '"]')) {
+            finalizeStreaming(false)
+            addAssistantMessage(text, reasoning, mid)
+        } else {
+            finalizeStreaming(false)
+        }
+    } else {
+        finalizeStreaming(false)
+    }
+    AWAITING_REPLY = false
+    USER_MESSAGE_DISPATCHED = false
+    RECEIVED_VISIBLE_TEXT = false
+    setStatus('idle')
+    updateRunStatus('')
+    uiLog('本轮回复完成')
+}
+
+/** 从 API 响应中解析 assistant 正文（兼容多种 JSON 形态） */
+function extractAssistantContent(raw) {
+    if (!raw) return null
+    var data = raw.data !== undefined && raw.data !== null ? raw.data : raw
+    if (Array.isArray(data)) {
+        for (var i = data.length - 1; i >= 0; i--) {
+            var item = data[i]
+            if (item && item.info && item.info.role === 'assistant') {
+                var nested = extractAssistantContent(item)
+                if (nested) return nested
+            }
+        }
+        return null
+    }
+    var info = data.info || (data.role === 'assistant' ? data : null)
+    if (!info || info.role !== 'assistant') return null
+    var parts = data.parts || []
+    var text = ''
+    var reasoning = ''
+    for (var j = 0; j < parts.length; j++) {
+        var p = parts[j]
+        if (p.type === 'text' && p.text) text += p.text
+        if (p.type === 'reasoning' && p.text) reasoning += p.text
+    }
+    return { info: info, text: text, reasoning: reasoning, parts: parts }
+}
+
+function formatAssistantError(info) {
+    if (!info || !info.error) return ''
+    var err = info.error
+    var data = err.data || err
+    var msg = (data && data.message) || err.message || err.name || '模型调用失败'
+    var status = data && data.statusCode
+    var url = data && data.metadata && data.metadata.url
+    var tip = '模型错误: ' + msg
+    if (status) tip += ' (HTTP ' + status + ')'
+    if (String(msg).toLowerCase().indexOf('not found') >= 0 || status === 404) {
+        tip += '。请检查底部所选模型/供应商是否可用（当前可能指向了无效的模型端点）。'
+    }
+    if (url) tip += '\n端点: ' + url
+    return tip
+}
+
+function failUserTurn(message) {
+    clearIdleFinalizeTimer()
+    clearReplyPollTimers()
+    finalizeStreaming(false)
+    AWAITING_REPLY = false
+    USER_MESSAGE_DISPATCHED = false
+    RECEIVED_VISIBLE_TEXT = false
+    setStatus('idle')
+    updateRunStatus('')
+    if (message) addSystemMessage(message)
+    uiLog(message || '本轮失败')
+}
+
+function rememberMessageRole(info) {
+    if (!info || !info.id || !info.role) return
+    MESSAGE_ROLES[info.id] = info.role
+    // 仅在真实用户消息已发出后登记；避免 injectContext(noReply) 抢占 LAST_USER_MSG_ID
+    if (info.role === 'user' && AWAITING_REPLY && USER_MESSAGE_DISPATCHED) {
+        LAST_USER_MSG_ID = info.id
+    }
+}
+
+function assistantMatchesCurrentTurn(info) {
+    if (!info || info.role !== 'assistant') return false
+    if (LAST_RENDERED_ASSISTANT_ID && info.id === LAST_RENDERED_ASSISTANT_ID) return false
+    if (!LAST_USER_MSG_ID) return true
+    if (!info.parentID) return true
+    return info.parentID === LAST_USER_MSG_ID
+}
+
+function isContextOnlyUserMessage(msg) {
+    if (!msg || !msg.info || msg.info.role !== 'user') return false
+    var parts = msg.parts || []
+    var hasReal = false
+    var hasCtx = false
+    for (var i = 0; i < parts.length; i++) {
+        var p = parts[i]
+        if (p.type !== 'text' || !p.text) continue
+        if (String(p.text).indexOf('<wps-context>') === 0) hasCtx = true
+        else hasReal = true
+    }
+    return hasCtx && !hasReal
+}
+
+function bindStreamingMessageId(messageId) {
+    if (!messageId || !AWAITING_REPLY) return
+    if (MESSAGE_ROLES[messageId] === 'user') return
+    if (MESSAGE_ROLES[messageId] && MESSAGE_ROLES[messageId] !== 'assistant') return
+    if (STREAMING_MSG_ID && STREAMING_MSG_ID !== messageId) {
+        RENDERED_ASSISTANT_IDS[STREAMING_MSG_ID] = true
+        LAST_RENDERED_ASSISTANT_ID = STREAMING_MSG_ID
+        finalizeStreaming(true)
+    }
+    if (messageId !== STREAMING_MSG_ID) {
+        STREAMING_MSG_ID = messageId
+        STREAMING_TEXT = ''
+        STREAMING_REASONING = ''
+        STREAMING_TEXT_PART_ID = ''
+        STREAMING_REASONING_PART_ID = ''
+    }
+}
+
+function fetchAssistantMessageById(messageId, cb) {
+    if (!messageId || !SESSION_ID) {
+        if (cb) cb(false)
+        return
+    }
+    fetchJSON('GET', '/session/' + SESSION_ID + '/message/' + messageId, null, function(resp) {
+        if (cb) cb(applyAssistantHttpResponse(resp))
+    }, function() {
+        if (cb) cb(false)
+    })
+}
+
+/** WPS 内 SSE 常收不到 part.delta 时，从 GET /message 拉最新 assistant */
+function pollLatestAssistantReply(reason) {
+    if (!AWAITING_REPLY || !SESSION_ID || !USER_MESSAGE_DISPATCHED || assistantPollInFlight) return
+    if (RECEIVED_VISIBLE_TEXT) return
+    assistantPollInFlight = true
+    fetchJSON('GET', '/session/' + SESSION_ID + '/message?limit=20', null, function(msgs) {
+        assistantPollInFlight = false
+        if (!AWAITING_REPLY || RECEIVED_VISIBLE_TEXT) return
+        var list = msgs && msgs.data ? msgs.data : (Array.isArray(msgs) ? msgs : [])
+        var lastUserIdx = -1
+        for (var i = 0; i < list.length; i++) {
+            if (!list[i] || !list[i].info || list[i].info.role !== 'user') continue
+            if (isContextOnlyUserMessage(list[i])) continue
+            if (LAST_USER_MSG_ID && list[i].info.id === LAST_USER_MSG_ID) lastUserIdx = i
+            else if (!LAST_USER_MSG_ID) lastUserIdx = i
+        }
+        if (lastUserIdx < 0) {
+            for (var u = list.length - 1; u >= 0; u--) {
+                if (list[u] && list[u].info && list[u].info.role === 'user' && !isContextOnlyUserMessage(list[u])) {
+                    lastUserIdx = u
+                    if (!LAST_USER_MSG_ID) LAST_USER_MSG_ID = list[u].info.id
+                    break
+                }
+            }
+        }
+        for (var j = list.length - 1; j > lastUserIdx; j--) {
+            var item = list[j]
+            if (!item || !item.info || item.info.role !== 'assistant') continue
+            if (LAST_RENDERED_ASSISTANT_ID && item.info.id === LAST_RENDERED_ASSISTANT_ID) continue
+            if (RENDERED_ASSISTANT_IDS[item.info.id]) continue
+            if (!assistantMatchesCurrentTurn(item.info) && LAST_USER_MSG_ID && item.info.parentID && item.info.parentID !== LAST_USER_MSG_ID) continue
+            // 模型/工具已结束但无正文：展示错误，避免永远「正在处理」
+            if (item.info.error) {
+                RENDERED_ASSISTANT_IDS[item.info.id] = true
+                LAST_RENDERED_ASSISTANT_ID = item.info.id
+                failUserTurn(formatAssistantError(item.info))
+                return
+            }
+            if (applyAssistantHttpResponse(item)) {
+                uiLog('已从服务器拉取回复' + (reason ? ' (' + reason + ')' : ''))
+                return
+            }
+            // finish=stop/aborted 且无 text：结束等待
+            var fin = item.info.finish
+            if (fin && fin !== 'tool-calls' && !hasAssistantVisibleParts(item)) {
+                LAST_RENDERED_ASSISTANT_ID = item.info.id
+                failUserTurn('模型已结束但没有返回正文（finish=' + fin + '）。请更换模型后重试。')
+                return
+            }
+        }
+        uiLog('轮询暂无正文' + (reason ? ' (' + reason + ')' : '') + ' lastUser=' + (LAST_USER_MSG_ID || lastUserIdx))
+    }, function() {
+        assistantPollInFlight = false
+    })
+}
+
+function hasAssistantVisibleParts(msg) {
+    var parts = (msg && msg.parts) || []
+    for (var i = 0; i < parts.length; i++) {
+        if ((parts[i].type === 'text' || parts[i].type === 'reasoning') && parts[i].text && String(parts[i].text).trim()) return true
+    }
+    return false
+}
+
+/** 从 POST /message 同步响应渲染（WPS 里 SSE 不可靠时的兜底） */
+function applyAssistantHttpResponse(raw) {
+    if (!raw || !AWAITING_REPLY) return false
+    var extracted = extractAssistantContent(raw)
+    if (!extracted) return false
+    var fin = extracted.info && extracted.info.finish ? String(extracted.info.finish) : ''
+    var terminal = fin && fin !== 'tool-calls'
+    if (extracted.info && extracted.info.id && RENDERED_ASSISTANT_IDS[extracted.info.id]) {
+        // 正文已展示但未收尾（常见于 SSE 丢了 finish=stop）
+        if (terminal || (extracted.info.time && extracted.info.time.completed)) {
+            endUserTurn('poll-already-rendered')
+        }
+        return true
+    }
+    // 仅有 reasoning 时也展示，避免一直卡在「正在处理」
+    if (!String(extracted.text).trim() && !String(extracted.reasoning || '').trim()) {
+        if (terminal && extracted.info.error) {
+            failUserTurn(formatAssistantError(extracted.info))
+            return true
+        }
+        return false
+    }
+    if (!assistantMatchesCurrentTurn(extracted.info)) return false
+    clearIdleFinalizeTimer()
+    clearReplyPollTimers()
+    bindStreamingMessageId(extracted.info.id)
+    RECEIVED_VISIBLE_TEXT = true
+    if (extracted.info.id) {
+        RENDERED_ASSISTANT_IDS[extracted.info.id] = true
+        LAST_RENDERED_ASSISTANT_ID = extracted.info.id
+    }
+    STREAMING_TEXT = extracted.text || ''
+    STREAMING_REASONING = extracted.reasoning || ''
+    // 中间 tool-calls 步：只定稿气泡，整轮继续等
+    if (fin === 'tool-calls') {
+        finalizeStreaming(true)
+        RECEIVED_VISIBLE_TEXT = false
+        return true
+    }
+    completeUserTurnFromStream()
+    return true
+}
+
+// --- Streaming UI ---
+function streamingCursorHtml() {
+    return '<span class="streaming-cursor" title="正在生成"></span>'
+}
+function streamingPlaceholderHtml() {
+    return '<div class="streaming-placeholder">' + streamingCursorHtml() + '<span>正在处理...</span></div>'
+}
+function ensureStreamingBubble() {
+    var el = document.getElementById('streaming-msg')
+    if (!el) {
+        el = document.createElement('div')
+        el.id = 'streaming-msg'
+        el.className = 'msg-assistant'
+        el.innerHTML = streamingPlaceholderHtml()
+        $messages.appendChild(el)
+        scrollToBottom()
+    }
+    return el
+}
+/** 保留一行闪烁光标占位，让用户知道还在处理（工具调用等无正文阶段） */
+function showStreamingPlaceholder() {
+    var el = ensureStreamingBubble()
+    el.innerHTML = streamingPlaceholderHtml()
+    scrollToBottom()
+}
+function updateStreamingBubble() {
+    var el = document.getElementById('streaming-msg')
+    if (!el) { ensureStreamingBubble(); el = document.getElementById('streaming-msg') }
+    var html = ''
+    if (STREAMING_REASONING) {
+        html += '<div class="thinking-toggle" onclick="toggleThinking(this)">&#9654; 思考中 (' + STREAMING_REASONING.length + ' chars)</div><div class="thinking-content">' + escapeHtml(STREAMING_REASONING) + '</div>'
+    }
+    if (STREAMING_TEXT) {
+        try { html += renderMarkdown(STREAMING_TEXT) } catch(e) { html += escapeHtml(STREAMING_TEXT) }
+        html += streamingCursorHtml()
+    } else {
+        html += streamingPlaceholderHtml()
+    }
+    el.innerHTML = html
+    scrollToBottom()
+}
+/**
+ * 结束当前流式气泡
+ * @param {boolean} keepAwaiting 为 true 时若整轮未结束，定稿后继续显示占位光标
+ */
+function finalizeStreaming(keepAwaiting) {
+    var el = document.getElementById('streaming-msg')
+    var keep = keepAwaiting === true && AWAITING_REPLY
+    var mid = STREAMING_MSG_ID
+    if (el && (STREAMING_TEXT || STREAMING_REASONING)) {
+        var html = ''
+        if (STREAMING_REASONING) html += '<div class="thinking-toggle" onclick="toggleThinking(this)">&#9654; 思考中 (' + STREAMING_REASONING.length + ' chars)</div><div class="thinking-content">' + escapeHtml(STREAMING_REASONING) + '</div>'
+        if (STREAMING_TEXT) { try { html += renderMarkdown(STREAMING_TEXT) } catch(e) { html += escapeHtml(STREAMING_TEXT) } }
+        el.innerHTML = html
+        el.removeAttribute('id')
+        if (mid) {
+            el.setAttribute('data-msgid', mid)
+            RENDERED_ASSISTANT_IDS[mid] = true
+            LAST_RENDERED_ASSISTANT_ID = mid
+        }
+        if (keep) showStreamingPlaceholder()
+    } else if (el) {
+        if (keep) {
+            showStreamingPlaceholder()
+        } else if (el.parentNode) {
+            el.parentNode.removeChild(el)
+        }
+    } else if (keep) {
+        showStreamingPlaceholder()
+    }
+    STREAMING_MSG_ID = ''
+    STREAMING_TEXT = ''
+    STREAMING_REASONING = ''
+    STREAMING_TEXT_PART_ID = ''
+    STREAMING_REASONING_PART_ID = ''
+    if (!keep && !AWAITING_REPLY) setStatus('idle')
+    scrollToBottom()
+}
+function toggleThinking(el) { var c = el.nextElementSibling; if (c) { c.classList.toggle('show'); el.innerHTML = (c.classList.contains('show') ? '&#9660;' : '&#9654;') + ' 思考中 (' + c.textContent.length + ' 字符)' } }
+
+// --- Messages ---
+function addUserMessage(text, attachments) {
+    var el = document.createElement('div')
+    el.className = 'msg-user'
+    var html = ''
+    if (attachments && attachments.length) {
+        html += '<div class="msg-atts">'
+        for (var i = 0; i < attachments.length; i++) {
+            var a = attachments[i]
+            if (a.isImage && a.dataUrl) {
+                html += '<img src="' + escapeHtml(a.dataUrl) + '" alt="' + escapeHtml(a.name || 'image') + '">'
+            } else {
+                html += '<div class="msg-att-file">📎 ' + escapeHtml(a.name || 'file') + '</div>'
+            }
+        }
+        html += '</div>'
+    }
+    if (text) html += '<div class="msg-text">' + escapeHtml(text) + '</div>'
+    el.innerHTML = html || escapeHtml('')
+    $messages.appendChild(el)
+    scrollToBottom()
+}
+function addAssistantMessage(text, reasoning, messageId) {
+    if (messageId && document.querySelector('.msg-assistant[data-msgid="' + messageId + '"]')) return
+    var el = document.createElement('div'); el.className = 'msg-assistant'
+    if (messageId) el.setAttribute('data-msgid', messageId)
+    var html = ''
+    if (reasoning) html += '<div class="thinking-toggle" onclick="toggleThinking(this)">&#9654; 思考中 (' + reasoning.length + ' chars)</div><div class="thinking-content">' + escapeHtml(reasoning) + '</div>'
+    try { html += renderMarkdown(text || '') } catch(e) { html += escapeHtml(text || '') }; el.innerHTML = html; $messages.appendChild(el); scrollToBottom()
+}
+function addSystemMessage(text) { var el = document.createElement('div'); el.className = 'msg-system'; el.textContent = text; $messages.appendChild(el); scrollToBottom() }
+
+// --- Send ---
+/**
+ * 发送聊天消息（文本 + OpenCode FilePart 图片，供视觉模型直接理解）
+ */
+function sendMessage() {
+    var text = $input.value.trim()
+    if (IS_BUSY || !SESSION_ID) return
+    if (!text && PENDING_ATTACHMENTS.length === 0) return
+
+    applyPreferredAgent()
+
+    var attachments = PENDING_ATTACHMENTS.slice()
+    var parts = []
+    // 将 WPS 上下文并入同一次发送，避免 injectContext 额外堵一轮 HTTP
+    var ctx = gatherWpsContext()
+    if (ctx && ctx !== LAST_INJECTED_CONTEXT) {
+        parts.push({ type: 'text', text: ctx })
+        LAST_INJECTED_CONTEXT = ctx
+    }
+    for (var i = 0; i < attachments.length; i++) {
+        parts.push({
+            type: 'file',
+            mime: attachments[i].mime,
+            filename: attachments[i].name,
+            url: attachments[i].dataUrl
+        })
+    }
+    if (text) parts.push({ type: 'text', text: text })
+
+    addUserMessage(text, attachments)
+    if (text && INPUT_HISTORY.indexOf(text) === -1) INPUT_HISTORY.push(text)
+    INPUT_HISTORY_INDEX = -1
+    $input.value = ''
+    PENDING_ATTACHMENTS = []
+    renderPendingAttachments()
+    autoGrow($input)
+    setStatus('busy')
+    AWAITING_REPLY = true
+    USER_MESSAGE_DISPATCHED = false
+    RECEIVED_VISIBLE_TEXT = false
+    LAST_USER_MSG_ID = ''
+    RENDERED_ASSISTANT_IDS = {}
+    LAST_RENDERED_ASSISTANT_ID = ''
+    lastBusyAt = Date.now()
+    lastContentAt = 0
+    awaitingSince = Date.now()
+    clearIdleFinalizeTimer()
+    clearReplyPollTimers()
+    showStreamingPlaceholder()
+    uiLog('已发送，等待模型回复…')
+
+    var body = { parts: parts }
+    if (CURRENT_MODE && CURRENT_MODE !== 'build') body.mode = CURRENT_MODE
+    if (CURRENT_LEVEL && CURRENT_LEVEL !== 'balanced') body.level = CURRENT_LEVEL
+    if (CURRENT_AGENT) body.agent = CURRENT_AGENT
+    if (CURRENT_MODEL && CURRENT_MODEL.includes('/')) {
+        var mp = CURRENT_MODEL.split('/')
+        body.model = { providerID: mp[0], modelID: mp.slice(1).join('/') }
+    }
+    USER_MESSAGE_DISPATCHED = true
+    uiLog('已发出消息（async），等待回复…')
+    postPromptAsync(body, function(s, t) {
+        uiLog('发送失败: ' + (t || s))
+        addSystemMessage('Error: ' + (t || 'status ' + s))
+        AWAITING_REPLY = false
+        USER_MESSAGE_DISPATCHED = false
+        RECEIVED_VISIBLE_TEXT = false
+        clearIdleFinalizeTimer()
+        clearReplyPollTimers()
+        finalizeStreaming(false)
+        setStatus('idle')
+    })
+}
+function injectContext(cb) {
+    var ctx = gatherWpsContext(); if (!ctx || ctx === LAST_INJECTED_CONTEXT) { cb(); return }
+    LAST_INJECTED_CONTEXT = ctx
+    var xhr = new XMLHttpRequest(); xhr.timeout = NETWORK_TIMEOUT
+    xhr.onreadystatechange = function() { if (xhr.readyState === 4) cb() }
+    xhr.onerror = function() { cb() }; xhr.ontimeout = function() { cb() }
+    xhr.open('POST', API_BASE + '/session/' + SESSION_ID + '/message', true)
+    xhr.setRequestHeader('Content-Type', 'application/json')
+    setOpenCodeDirectoryHeader(xhr)
+    xhr.send(JSON.stringify({ noReply: true, parts: [{ type: 'text', text: ctx }] }))
+}
+function handleFileUpload(e) {
+    var file = e.target.files[0]
+    queueAttachment(file)
+    e.target.value = ''
+}
+
+function isVisionImageMime(mime) {
+    return mime === 'image/png' || mime === 'image/jpeg' || mime === 'image/gif' || mime === 'image/webp'
+}
+
+/**
+ * 将图片/文件加入待发送附件（OpenCode FilePart，视觉模型可直接看图）
+ * @param {File|Blob} file
+ * @param {string} [fallbackName]
+ */
+function queueAttachment(file, fallbackName) {
+    if (!file) return
+    if (!SESSION_ID) { addSystemMessage('请先启动会话'); return }
+    if (IS_BUSY) { addSystemMessage('请等待当前回复完成后再添加附件'); return }
+    if (PENDING_ATTACHMENTS.length >= MAX_PENDING_ATTACHMENTS) {
+        addSystemMessage('一次最多添加 ' + MAX_PENDING_ATTACHMENTS + ' 个附件')
+        return
+    }
+    var name = (file.name && String(file.name)) || fallbackName || ('upload-' + Date.now() + '.bin')
+    var type = file.type || guessMimeFromName(name)
+    // BMP 等非 OpenCode 支持的图片格式提示转换
+    if (type.indexOf('image/') === 0 && !isVisionImageMime(type)) {
+        addSystemMessage('暂不支持该图片格式（请用 PNG/JPEG/GIF/WebP）: ' + type)
+        return
+    }
+    var maxBytes = isVisionImageMime(type) ? MAX_IMAGE_BYTES : MAX_FILE_BYTES
+    if (file.size > maxBytes) {
+        addSystemMessage('文件过大（' + (isVisionImageMime(type) ? '图片最大 20MB' : '最大 100MB') + '）')
+        return
+    }
+    var reader = new FileReader()
+    reader.onload = function(evt) {
+        var dataUrl = evt.target.result
+        PENDING_ATTACHMENTS.push({
+            id: 'att-' + Date.now() + '-' + Math.floor(Math.random() * 1e6),
+            name: name,
+            mime: type,
+            dataUrl: dataUrl,
+            isImage: isVisionImageMime(type)
+        })
+        renderPendingAttachments()
+        updateSendButton()
+    }
+    reader.onerror = function() { addSystemMessage('读取文件失败: ' + name) }
+    reader.readAsDataURL(file)
+}
+
+function removePendingAttachment(id) {
+    var next = []
+    for (var i = 0; i < PENDING_ATTACHMENTS.length; i++) {
+        if (PENDING_ATTACHMENTS[i].id !== id) next.push(PENDING_ATTACHMENTS[i])
+    }
+    PENDING_ATTACHMENTS = next
+    renderPendingAttachments()
+    updateSendButton()
+}
+
+function renderPendingAttachments() {
+    if (!$pendingAtts) return
+    if (!PENDING_ATTACHMENTS.length) {
+        $pendingAtts.className = 'pending-attachments'
+        $pendingAtts.innerHTML = ''
+        return
+    }
+    $pendingAtts.className = 'pending-attachments show'
+    var html = ''
+    for (var i = 0; i < PENDING_ATTACHMENTS.length; i++) {
+        var a = PENDING_ATTACHMENTS[i]
+        html += '<div class="pending-att">'
+        if (a.isImage) {
+            html += '<img src="' + escapeHtml(a.dataUrl) + '" alt="' + escapeHtml(a.name) + '">'
+        } else {
+            html += '<div class="att-file">' + escapeHtml(a.name) + '</div>'
+        }
+        html += '<button type="button" class="att-remove" title="移除" onclick="removePendingAttachment(\'' + a.id + '\')">×</button>'
+        html += '</div>'
+    }
+    $pendingAtts.innerHTML = html
+}
+
+function guessMimeFromName(name) {
+    var lower = String(name || '').toLowerCase()
+    if (/\.png$/.test(lower)) return 'image/png'
+    if (/\.jpe?g$/.test(lower)) return 'image/jpeg'
+    if (/\.gif$/.test(lower)) return 'image/gif'
+    if (/\.webp$/.test(lower)) return 'image/webp'
+    if (/\.bmp$/.test(lower)) return 'image/bmp'
+    if (/\.md$/.test(lower) || /\.txt$/.test(lower)) return 'text/plain'
+    return 'application/octet-stream'
+}
+
+function clipboardImageFileName(mime) {
+    var ext = 'png'
+    if (mime === 'image/jpeg') ext = 'jpg'
+    else if (mime === 'image/gif') ext = 'gif'
+    else if (mime === 'image/webp') ext = 'webp'
+    else if (mime && mime.indexOf('image/') === 0) ext = mime.split('/')[1] || 'png'
+    return 'clipboard-' + Date.now() + '.' + ext
+}
+
+/** 输入框粘贴：剪贴板图片加入待发送附件（FilePart），否则默认文本粘贴 */
+function onInputPaste(e) {
+    var cd = e.clipboardData
+    if (!cd || !cd.items) return
+    for (var i = 0; i < cd.items.length; i++) {
+        var item = cd.items[i]
+        if (item.type && item.type.indexOf('image/') === 0) {
+            e.preventDefault()
+            var blob = item.getAsFile()
+            if (!blob) {
+                addSystemMessage('无法读取剪贴板图片')
+                return
+            }
+            queueAttachment(blob, clipboardImageFileName(item.type || blob.type))
+            return
+        }
+    }
+}
+
+function onInputDragEnter(e) {
+    e.preventDefault()
+    e.stopPropagation()
+    var wrap = document.getElementById('input-wrapper')
+    if (wrap) wrap.classList.add('drag-over')
+}
+function onInputDragOver(e) {
+    e.preventDefault()
+    e.stopPropagation()
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'
+}
+function onInputDragLeave(e) {
+    e.preventDefault()
+    e.stopPropagation()
+    var wrap = document.getElementById('input-wrapper')
+    if (wrap && e.relatedTarget && wrap.contains(e.relatedTarget)) return
+    if (wrap) wrap.classList.remove('drag-over')
+}
+function onInputDrop(e) {
+    e.preventDefault()
+    e.stopPropagation()
+    var wrap = document.getElementById('input-wrapper')
+    if (wrap) wrap.classList.remove('drag-over')
+    var files = e.dataTransfer && e.dataTransfer.files
+    if (!files || files.length === 0) return
+    var chosen = null
+    for (var i = 0; i < files.length; i++) {
+        if (files[i].type && files[i].type.indexOf('image/') === 0) { chosen = files[i]; break }
+    }
+    if (!chosen) chosen = files[0]
+    queueAttachment(chosen)
+}
+function forceInjectContext() {
+    if (!SESSION_ID || IS_BUSY) return; LAST_INJECTED_CONTEXT = ''
+    var ctx = gatherWpsContext(); if (!ctx) { addSystemMessage('No document context available'); return }
+    LAST_INJECTED_CONTEXT = ctx; addSystemMessage('Document context injected')
+    postMessage('/session/' + SESSION_ID + '/message', { noReply: true, parts: [{ type: 'text', text: ctx }] }, null, NETWORK_TIMEOUT)
+}
+/** 将 COM 单元格值格式化为短文本（供上下文预览） */
+function formatCellPreview(v) {
+    if (v === null || v === undefined) return ''
+    if (typeof v === 'number' && !isFinite(v)) return ''
+    var s = String(v)
+    if (s.length > 40) s = s.substring(0, 40) + '…'
+    return s.replace(/\r?\n/g, ' ')
+}
+/** 读取活动表 UsedRange 左上角样例，减少模型再调 getRangeData */
+function previewActiveSheetSample(ash) {
+    try {
+        if (!ash) return null
+        var ur = ash.UsedRange
+        if (!ur) return null
+        var rows = ur.Rows.Count
+        var cols = ur.Columns.Count
+        if (!rows || !cols) return null
+        var maxR = rows > 8 ? 8 : rows
+        var maxC = cols > 8 ? 8 : cols
+        var sample = ur.Resize(maxR, maxC)
+        var vals = sample.Value2
+        var out = []
+        if (vals === null || vals === undefined) return null
+        // 单单元格
+        if (typeof vals !== 'object') {
+            out.push(formatCellPreview(vals))
+            return out.join('\n')
+        }
+        // Value2 二维：1-based 或嵌套数组
+        var r, c, rowVals, cell
+        for (r = 1; r <= maxR; r++) {
+            rowVals = []
+            for (c = 1; c <= maxC; c++) {
+                try {
+                    if (vals[r] !== undefined && vals[r][c] !== undefined) cell = vals[r][c]
+                    else if (vals[r - 1] !== undefined && vals[r - 1][c - 1] !== undefined) cell = vals[r - 1][c - 1]
+                    else cell = ''
+                } catch (eCell) { cell = '' }
+                rowVals.push(formatCellPreview(cell))
+            }
+            // 跳过全空行
+            var any = false
+            for (var k = 0; k < rowVals.length; k++) { if (rowVals[k]) { any = true; break } }
+            if (any) out.push(rowVals.join('\t'))
+            if (out.length >= 8) break
+        }
+        return out.length ? out.join('\n') : null
+    } catch (e) { return null }
+}
+function gatherWpsContext() {
+    var lines = []
+    // Excel（优先：原先只读 ActiveDocument，表格场景上下文经常为空）
+    try {
+        var wb = window.Application.ActiveWorkbook
+        if (wb) {
+            lines.push('App: Excel (ET)')
+            if (wb.Name) lines.push('Current workbook: ' + wb.Name)
+            try { if (wb.Path) lines.push('Path: ' + wb.Path) } catch (ePath) {}
+            lines.push('IMPORTANT: Workbook is already open in WPS. Do NOT search filesystem/Downloads. If SampleData is enough, call createChart/setFormula directly via wps_office_execute (skip getActiveWorkbook / getRangeData).')
+            try {
+                var sheetNames = []
+                var count = wb.Worksheets.Count
+                var max = count > 15 ? 15 : count
+                for (var si = 1; si <= max; si++) {
+                    try { sheetNames.push(String(wb.Worksheets.Item(si).Name)) } catch (eOne) {}
+                }
+                if (sheetNames.length) lines.push('Sheets: ' + sheetNames.join(', '))
+            } catch (eSheets) {}
+            try {
+                var ash = window.Application.ActiveSheet
+                if (ash && ash.Name) lines.push('Active sheet: ' + ash.Name)
+                try {
+                    var ur = ash.UsedRange
+                    if (ur) {
+                        var addr = ''
+                        try { addr = ur.Address(false, false) } catch (eA1) { try { addr = String(ur.Address) } catch (eA2) {} }
+                        if (addr) lines.push('ActiveSheet UsedRange: ' + addr)
+                    }
+                } catch (eUr) {}
+                var sample = previewActiveSheetSample(ash)
+                if (sample) {
+                    lines.push('SampleData (ActiveSheet, up to 8x8, tab-separated):')
+                    lines.push(sample)
+                }
+            } catch (eAsh) {}
+        }
+    } catch (eWb) {}
+    // Word
+    try {
+        if (lines.length === 0) {
+            var doc = window.Application.ActiveDocument
+            if (doc) {
+                lines.push('App: Word (WPS)')
+                if (doc.Name) lines.push('Current document: ' + doc.Name)
+                if (doc.Path) lines.push('Path: ' + doc.Path)
+            }
+        }
+    } catch (eDoc) {}
+    // PPT
+    try {
+        if (lines.length === 0) {
+            var ppt = window.Application.ActivePresentation
+            if (ppt) {
+                lines.push('App: PowerPoint (WPP)')
+                if (ppt.Name) lines.push('Current presentation: ' + ppt.Name)
+                try { if (ppt.Path) lines.push('Path: ' + ppt.Path) } catch (ePp) {}
+            }
+        }
+    } catch (ePpt) {}
+    // 选区文本（Word 为主；Excel 选区可能是大范围，严格截断）
+    try {
+        var sel = window.Application.Selection
+        if (sel && sel.Text && String(sel.Text).trim()) {
+            var t = String(sel.Text)
+            if (t.length > 800) t = t.substring(0, 800) + '...[truncated]'
+            lines.push('')
+            lines.push('选中文本:')
+            lines.push('"""')
+            lines.push(t)
+            lines.push('"""')
+        }
+    } catch (eSel) {}
+    if (lines.length === 0) return null
+    return '<wps-context>\n' + lines.join('\n') + '\n</wps-context>'
+}
+function abortMessage() {
+    if (!SESSION_ID) return
+    fetchJSON('POST', '/session/' + SESSION_ID + '/abort', null, function() {
+        addSystemMessage('Aborted')
+        AWAITING_REPLY = false
+        USER_MESSAGE_DISPATCHED = false
+        RECEIVED_VISIBLE_TEXT = false
+        clearIdleFinalizeTimer()
+        clearReplyPollTimers()
+        setStatus('idle')
+        finalizeStreaming(false)
+    })
+}
+
+// --- Input ---
+var MAX_INPUT_HEIGHT = 200;
+function onInputKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() }
+    else if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        if (INPUT_HISTORY.length > 0) {
+            if (INPUT_HISTORY_INDEX < INPUT_HISTORY.length - 1) INPUT_HISTORY_INDEX++
+            if (INPUT_HISTORY_INDEX >= 0) {
+                $input.value = INPUT_HISTORY[INPUT_HISTORY.length - 1 - INPUT_HISTORY_INDEX]
+                autoGrow($input)
+            }
+        }
+    }
+    else if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        if (INPUT_HISTORY_INDEX > 0) {
+            INPUT_HISTORY_INDEX--
+            $input.value = INPUT_HISTORY[INPUT_HISTORY.length - 1 - INPUT_HISTORY_INDEX]
+            autoGrow($input)
+        }
+        else if (INPUT_HISTORY_INDEX === 0) {
+            INPUT_HISTORY_INDEX = -1
+            $input.value = ''
+            autoGrow($input)
+        }
+    }
+    updateSendButton()
+}
+/**
+ * 自动调整文本框高度
+ * @param {HTMLElement} el - 文本框元素
+ */
+function autoGrow(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, MAX_INPUT_HEIGHT) + 'px'; updateSendButton() }
+function updateSendButton() {
+    var canSend = !IS_BUSY && ($input.value.trim().length > 0 || PENDING_ATTACHMENTS.length > 0)
+    $sendBtn.className = 'send-btn ' + (canSend ? 'ready' : 'disabled')
+}
+function updateInputState() {
+    $input.disabled = IS_BUSY
+    if (IS_BUSY) { $sendArea.innerHTML = '<button class="stop-btn" onclick="abortMessage()" title="停止"><div class="stop-icon"></div></button>' }
+    else { $sendArea.innerHTML = '<button class="send-btn disabled" id="send-btn" onclick="sendMessage()" title="Send"><span class="icon-send"></span></button>'; $sendBtn = document.getElementById('send-btn'); updateSendButton() }
+}
+
+// --- Markdown ---
+/**
+ * 将 Markdown 文本渲染为 HTML
+ * 流程：提取代码块 → 提取行内代码 → 全局 escapeHtml → 恢复占位符 → 逐行解析
+ * @param {string} text - 原始 Markdown 文本
+ * @returns {string} 渲染后的 HTML
+ */
+function renderMarkdown(text) {
+    if (!text) return ''
+    var codeBlocks = []
+    text = text.replace(/```(\w*)\n([\s\S]*?)```/g, function(m, lang, code) {
+        codeBlocks.push('<pre><code>' + escapeHtml(code) + '</code></pre>')
+        return '\x00CB' + (codeBlocks.length - 1) + '\x00'
+    })
+    var inlineCodes = []
+    text = text.replace(/`([^`\n]+)`/g, function(m, code) {
+        inlineCodes.push('<code>' + escapeHtml(code) + '</code>')
+        return '\x00IC' + (inlineCodes.length - 1) + '\x00'
+    })
+    text = escapeHtml(text)
+    text = text.replace(/\x00CB(\d+)\x00/g, function(m, i) { return codeBlocks[i] })
+    text = text.replace(/\x00IC(\d+)\x00/g, function(m, i) { return inlineCodes[i] })
+    var lines = text.split('\n')
+    var out = '', inList = false, listType = '', inPara = false, inTable = false
+    function closeList() { if (inList) { out += '</' + listType + '>'; inList = false; listType = '' } }
+    function closePara() { if (inPara) { out += '</p>'; inPara = false } }
+    function closeTable() { if (inTable) { out += '</tbody></table>'; inTable = false } }
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i]
+        if (line.indexOf('<pre>') === 0 || line.indexOf('</pre>') !== -1) { closeList(); closePara(); closeTable(); out += line; continue }
+        if (/^\s*$/.test(line)) { closeList(); closePara(); closeTable(); continue }
+        var hm = line.match(/^(#{1,4})\s+(.+)$/)
+        if (hm) { closeList(); closePara(); closeTable(); var lv = hm[1].length; out += '<h' + lv + '>' + inlineFmt(hm[2]) + '</h' + lv + '>'; continue }
+        if (/^(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { closeList(); closePara(); closeTable(); out += '<hr>'; continue }
+        if (/^&gt;\s?/.test(line)) { closeList(); closePara(); closeTable(); out += '<blockquote>' + inlineFmt(line.replace(/^&gt;\s?/, '')) + '</blockquote>'; continue }
+        var ulm = line.match(/^[-*]\s+(.+)$/)
+        if (ulm) { closePara(); closeTable(); if (!inList || listType !== 'ul') { closeList(); out += '<ul>'; inList = true; listType = 'ul' } out += '<li>' + inlineFmt(ulm[1]) + '</li>'; continue }
+        var olm = line.match(/^\d+\.\s+(.+)$/)
+        if (olm) { closePara(); closeTable(); if (!inList || listType !== 'ol') { closeList(); out += '<ol>'; inList = true; listType = 'ol' } out += '<li>' + inlineFmt(olm[1]) + '</li>'; continue }
+        if (/^\|(.+)\|$/.test(line) && line.split('|').length > 3) {
+            closeList(); closePara()
+            if (/^\|[\s\-:|]+\|$/.test(line)) continue
+            if (!inTable) { out += '<table style="border-collapse:collapse;margin:8px 0"><tbody>'; inTable = true }
+            var cells = line.replace(/^\||\|$/g, '').split('|')
+            out += '<tr>' + cells.map(function(c) { return '<td style="border:1px solid #ddd;padding:4px 8px">' + inlineFmt(c.trim()) + '</td>' }).join('') + '</tr>'
+            continue
+        }
+        closeList(); closeTable()
+        if (inPara) { out += ' ' + inlineFmt(line) } else { out += '<p>' + inlineFmt(line); inPara = true }
+    }
+    closeList(); closePara(); closeTable()
+    return out
+}
+/**
+ * 安全处理 URL 链接，防止 XSS
+ * @param {string} url - 待处理的 URL
+ * @returns {string} 安全的 URL 或 "#"
+ */
+function safeHref(url) {
+    if (!url) return '#'
+    var trimmed = url.replace(/^\s+|\s+$/g, '')
+    var low = trimmed.toLowerCase()
+    if (low.indexOf('http:') === 0 || low.indexOf('https:') === 0 || low.indexOf('mailto:') === 0) return url
+    if (low.indexOf('javascript:') === 0 || low.indexOf('data:') === 0 || low.indexOf('vbscript:') === 0) return '#'
+    // 协议相对 URL（//evil.com）在 file:// 环境下解析为 UNC 路径，非预期行为
+    if (trimmed.indexOf('//') === 0) return '#'
+    return url
+}
+/**
+ * 处理行内 Markdown 格式：粗体、斜体、删除线、图片、链接
+ * 注：入参 s 已在 renderMarkdown 中经过 escapeHtml 转义
+ * @param {string} s - 已转义的行内文本
+ * @returns {string} 渲染后的 HTML
+ */
+function inlineFmt(s) {
+    if (!s) return ''
+    s = s.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+    s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    s = s.replace(/\*(.+?)\*/g, '<em>$1</em>')
+    s = s.replace(/~~(.+?)~~/g, '<del>$1</del>')
+    s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, function(m, alt, url) { return '<img src="' + safeHref(url) + '" alt="' + alt + '" style="max-width:100%">' })
+    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function(m, text, url) { return '<a href="' + safeHref(url) + '" target="_blank">' + text + '</a>' })
+    return s
+}
+function scrollToBottom() { setTimeout(function() { $messages.scrollTop = $messages.scrollHeight }, 50) }
+
+// ============================================================
+// 启动流程：检查服务是否已在运行 → 是则直接进 chat；否则显示 setup
+// 同时检查 launcher 状态
+// ============================================================
+(function init() {
+    refreshUiDebugFlag()
+    setInterval(refreshUiDebugFlag, 800)
+    var lastCwd = getPS('opencode_cwd')
+    if (lastCwd) $setupCwd.value = lastCwd.replace(/\\\\/g, '\\')
+    else {
+        var guessed = resolveStartupCwd()
+        if (guessed) $setupCwd.value = guessed
+    }
+
+    // 并行检查 launcher 和 opencode 服务
+    var checkLauncher = function(cb) {
+        var xhr = new XMLHttpRequest()
+        xhr.timeout = 3000
+        xhr.open('GET', 'http://127.0.0.1:14097/status', true)
+        xhr.onload = function() { cb(xhr.status === 200) }
+        xhr.onerror = function() { cb(false) }
+        xhr.ontimeout = function() { cb(false) }
+        try { xhr.send() } catch(e) { cb(false) }
+    }
+
+    var checkOpenCode = function(cb) {
+        fetchJSON('GET', '/global/health', null, function(data) {
+            cb(data && data.healthy)
+        }, function() { cb(false) })
+    }
+
+    // 先检查 launcher 和 opencode 状态
+    checkLauncher(function(launcherOk) {
+        checkOpenCode(function(opencodeOk) {
+            if (opencodeOk) {
+                // 服务已运行，直接进 chat
+                PROJECT_DIR = lastCwd || ''
+                $topbarCwd.textContent = PROJECT_DIR.replace(/\\\\/g, '\\')
+                $topbarCwd.title = PROJECT_DIR.replace(/\\\\/g, '\\')
+                onServerConnected()
+            } else if (launcherOk) {
+                updateServerStatus(false)
+                showSetup()
+                var cwd = resolveStartupCwd()
+                if (cwd) {
+                    $setupStatus.textContent = 'OpenCode 未运行，正在用上次工作目录自动启动…'
+                    setTimeout(function() { startOpenCode() }, 400)
+                } else {
+                    $setupStatus.textContent = 'OpenCode 未运行，请选择工作目录后点击启动服务。'
+                }
+            } else {
+                // 都未运行，显示 setup
+                updateServerStatus(false)
+                showSetup()
+            }
+        })
+    })
+
+    // 在线状态监听：断网时标记，恢复后重连SSE
+    window.addEventListener('online', function() {
+        console.log('[network] Back online');
+        if (CONNECTED === false && SESSION_ID) {
+            connectSSE();
+        }
+    });
+    window.addEventListener('offline', function() {
+        console.log('[network] Offline');
+        CONNECTED = false;
+        updateConnectionStatus();
+    });
+})()
+</script>
+</body>
+</html>

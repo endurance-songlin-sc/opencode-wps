@@ -41,3 +41,7 @@ desktop.ini
 
 # Git
 *.orig
+# Personal sensitive files
+*.docx
+*.xlsx
+~$*
